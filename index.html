@@ -56,7 +56,8 @@ form select{width:100%}
 .flight{--cat:#654b6e;--tint:#f3ecf3}
 .lodging{--cat:#405d79;--tint:#eaf1f8}
 .block[draggable=true]{cursor:grab}
-.block .k{color:var(--cat)}
+.block .k{color:var(--cat);display:flex;align-items:center;gap:6px}
+.block .at{margin-left:auto;flex:none;font-size:10px;font-weight:700;letter-spacing:.02em;text-transform:none;line-height:1.5;padding:0 6px;border:1px solid currentColor;border-radius:99px}
 .title{font-weight:680}
 .open{display:block;background:none;border:0;text-align:left;padding:0;border-radius:0;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#94897a55}
 .route{margin:4px 0 4px 5px;padding-left:5px;border-left:2px dotted var(--green);font-size:11px}
@@ -75,7 +76,7 @@ dialog::backdrop{background:#302a2577}
 .photo button{font-size:11px;margin-top:3px}
 .error{color:#8b3429}
 @media(max-width:1050px){main{grid-template-columns:minmax(0,1fr)}aside{grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}aside .panel+.panel{margin:0}}
-@media(max-width:650px){aside,.mapbox,.recgrid{grid-template-columns:1fr}.days{grid-template-columns:repeat(2,minmax(0,1fr))}#stops{max-height:none}.day .k{font-size:8px;letter-spacing:.03em}.day .small,.date-note,.day .route{font-size:10px}.day .title{font-size:12px}.day .block{padding:3px;border-left-width:2px}.day{border-radius:8px}}
+@media(max-width:650px){aside,.mapbox,.recgrid{grid-template-columns:1fr}.days{grid-template-columns:repeat(2,minmax(0,1fr))}#stops{max-height:none}.day .k{font-size:8px;letter-spacing:.03em}.day .at{font-size:9px;padding:0 4px}.day .small,.date-note,.day .route{font-size:10px}.day .title{font-size:12px}.day .block{padding:3px;border-left-width:2px}.day{border-radius:8px}}
 </style>
 </head>
 <body>
@@ -108,6 +109,7 @@ dialog::backdrop{background:#302a2577}
           <label>參加者<select name="who"><option value="Both">兩人</option><option>Ruth</option><option>Erica</option></select></label>
         </div>
         <label>停留分鐘（選填）<input name="mins" type="number" min="0" step="15" placeholder="例如 90，可留空"></label>
+        <label>預約時間（選填）<input name="at" type="time"></label>
         <label>自訂標題（選填）<input name="blockTitle" maxlength="100"></label>
         <details class="manual">
           <summary>手動修改名稱／地址／座標</summary>
@@ -172,6 +174,7 @@ dialog::backdrop{background:#302a2577}
     <label id="categoryRow">類型<br><select name="category"></select></label>
     <label id="coordRow">座標（選填）<input name="coord" placeholder="緯度, 經度"></label>
     <label id="minsRow">停留分鐘（選填）<input name="mins" type="number" min="0" step="15" placeholder="留空即不顯示"></label>
+    <label id="atRow">預約時間（選填）<input name="at" type="time"></label>
     <label>備註<textarea name="note" rows="4"></textarea></label>
     <label>加入相片（JPEG、PNG、WebP；每張卡最多 5 張）<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple></label>
     <p id="dstatus" class="small" role="status"></p>
@@ -276,9 +279,17 @@ function infer(s){
 const editable = ['other','meal','shopping','sightseeing','lodging'];
 const imgOK = x => typeof x==='string' && x.length<280000 && /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(x);
 const photos = a => Array.isArray(a) ? a.filter(imgOK).slice(0,5) : [];
+// 預約時間：只收 HH:MM（24 小時制），其他一律當作沒填。
+function clock(t){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t ?? '').trim());
+  if(!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]);
+  return h<=23 && mi<=59 ? String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0') : null;
+}
 const extras = b => ({
   blockTitle: text(b?.blockTitle).trim().slice(0,100),
   note: text(b?.note),
+  at: clock(b?.at),
   photos: photos(b?.photos)
 });
 
@@ -406,7 +417,9 @@ function card(b,d){
     box.ondragstart = e => { drag=b.id; e.dataTransfer.setData('text/plain',b.id) };
     box.ondragend = () => { drag=null; document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')) };
   }
-  box.append(el('div','k',CATS[b.category]+(b.fixed?' · '+b.who:'')), btn(title(b),()=>openDetail(b),'title open'));
+  const head = el('div','k',CATS[b.category]+(b.fixed?' · '+b.who:''));
+  if(b.at) head.append(el('span','at',b.at));
+  box.append(head, btn(title(b),()=>openDetail(b),'title open'));
   if(title(b)!==b.name) box.append(el('div','small',b.name));
   const meta = [
     b.info, b.address, b.mins?b.mins+' 分':'',
@@ -537,16 +550,18 @@ function openDetail(b){
   draft = [...(b.photos||[])];
   $('dtag').textContent = CATS[b.category];
   $('dname').textContent = b.name;
-  $('dmeta').replaceChildren(el('span','',[b.info,b.address,b.who==='Both'?'兩人':b.who].filter(Boolean).join(' · ')));
+  $('dmeta').replaceChildren(el('span','',[b.at ? '預約 '+b.at : '', b.info, b.address, b.who==='Both'?'兩人':b.who].filter(Boolean).join(' · ')));
   if(b.url) $('dmeta').append(' · ', link('Naver Map ↗', b.url));
   $('categoryRow').hidden = b.fixed || b.id==='home';
   $('coordRow').hidden = !!b.fixed;
   $('minsRow').hidden = !!b.fixed;
+  $('atRow').hidden = !!b.fixed;
   field(df,'category').value = b.category;
   field(df,'title').value = b.blockTitle || '';
   field(df,'note').value = b.note || '';
   field(df,'coord').value = coord(b) ? b.lat+', '+b.lng : '';
   field(df,'mins').value = b.mins==null ? '' : b.mins;
+  field(df,'at').value = b.at || '';
   $('dstatus').textContent = '';
   $('images').value = '';
   drawPhotos();
@@ -650,6 +665,7 @@ df.onsubmit = e => {
   if(!b.fixed){
     if(b.id!=='home') patch.category = field(df,'category').value;
     patch.mins = minsText === '' ? null : Math.max(0, Number(minsText)||0);
+    patch.at = clock(field(df,'at').value);
     if(p) Object.assign(patch,p);
   }
   if(commit(b.id,patch)) $('detail').close();
@@ -686,6 +702,7 @@ function drawMap(){
   function pin(b,n){
     const row = el('div','block '+b.category);
     row.append(btn(n+' · '+title(b),()=>openDetail(b),'title open'));
+    if(b.at) row.append(el('div','small','預約 '+b.at));
     if(b.address) row.append(el('div','small',b.address));
     const c = coord(b);
     if(!c) row.append(el('div','small','未有座標'));
@@ -1087,12 +1104,15 @@ form.onsubmit = e => {
   const cat = text(f.get('category')) || 'other';
   const minsRaw = text(f.get('mins')).trim();
   if(minsRaw && !Number.isFinite(Number(minsRaw))){ say({err:'停留分鐘請填數字，或留空。'}); return }
+  const atRaw = text(f.get('at')).trim();
+  if(atRaw && !clock(atRaw)){ say({err:'預約時間格式：24 小時制 HH:MM（例如 19:30），或留空。'}); return }
   add({
     name,
     url: safe(f.get('url')),
     address: text(f.get('address')).trim(),
     blockTitle: text(f.get('blockTitle')).trim().slice(0,100),
     mins: minsRaw === '' ? null : Math.max(0, Number(minsRaw)||0),
+    at: clock(atRaw),
     who: text(f.get('who')) || 'Both',
     category: cat==='other' ? infer(name) : cat,
     ...(p||{})
