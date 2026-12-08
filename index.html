@@ -1,66 +1,1140 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seoul, December · Ruth & Erica</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
-:root{--ink:#302a25;--paper:#f6efe5;--sand:#ede3d4;--card:#fffdf8;--line:#dfd3c4;--green:#436350}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:radial-gradient(#e4d8c8 1px,transparent 1px) var(--paper);background-size:22px 22px;font:14px/1.5 system-ui,sans-serif}body>header,main{max-width:1450px;margin:auto;padding:20px clamp(8px,2.4vw,36px)}body>header{border-bottom:1px solid var(--line);padding-top:27px}h1,h2,h3{font-family:Georgia,"Songti TC",serif;font-weight:500;line-height:1.15;margin:4px 0}h1{font-size:clamp(36px,6vw,65px)}h2{font-size:24px}h3{font-size:clamp(15px,2.3vw,26px)}p{margin:6px 0}.k{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#8b4738}.small{font-size:12px;color:#62584f}.bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.spread{justify-content:space-between}main{display:grid;grid-template-columns:244px minmax(0,1fr);gap:15px;align-items:start}.panel{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}.panel+.panel,.recs{margin-top:12px}.toolbar{margin-bottom:11px}button,input,textarea,select{font:inherit;color:inherit}button,select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 9px;max-width:100%}button,summary{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:hover{border-color:var(--green)}.solid,button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}input:not([type=checkbox],[type=file]),textarea{width:100%;margin:2px 0 5px;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:white}form label{display:block;font-size:12px}.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,12px)}.day{min-width:0;min-height:145px;background:var(--sand);border:1px solid var(--line);padding:clamp(4px,1vw,12px);border-radius:13px;overflow-wrap:anywhere}.day.active{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.day header{border-bottom:1px solid var(--line);padding-bottom:6px}.day header button{border:0;background:transparent;text-align:left;border-radius:4px;padding:0;width:100%}.date-note{border-left:2px solid #aa91b1;padding-left:5px;color:#654b6e;font-size:12px}.drop{min-height:42px}.over{outline:2px dashed var(--green);border-radius:8px}.block{--cat:#6b6156;--tint:#faf5eb;margin:6px 0;padding:7px;background:var(--tint);border:1px solid var(--line);border-left:3px solid var(--cat);border-radius:9px;overflow-wrap:anywhere}.meal{--cat:#984934;--tint:#fbece3}.shopping{--cat:#8b5a24;--tint:#fcf1d9}.sightseeing{--cat:#356550;--tint:#eaf4ea}.flight{--cat:#654b6e;--tint:#f3ecf3}.lodging{--cat:#405d79;--tint:#eaf1f8}.block[draggable=true]{cursor:grab}.block .k{color:var(--cat)}.title{font-weight:680}.open{display:block;background:none;border:0;text-align:left;padding:0;border-radius:0;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#94897a55}.route{margin:4px 0 4px 5px;padding-left:5px;border-left:2px dotted var(--green);font-size:11px}.actions{font-size:11px;gap:3px}.actions button,.actions select{padding:1px 5px}a{color:#8b4738}.recgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mapbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,215px);gap:11px}#map{height:clamp(315px,58vh,610px);border-radius:11px;background:#eae5da;isolation:isolate}#stops{max-height:58vh;overflow:auto}.pin{width:28px;height:28px;border:2px solid white;border-radius:50%;display:grid;place-items:center;background:var(--green);color:white;font-weight:700}dialog{border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);width:min(640px,95vw);max-height:90vh;padding:18px}dialog::backdrop{background:#302a2577}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.photo img{width:100%;height:100px;object-fit:cover;border-radius:8px;display:block}.photo button{font-size:11px;margin-top:3px}.error{color:#8b3429}@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr)}aside{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}aside .panel+.panel{margin:0}}@media(max-width:650px){aside,.mapbox,.recgrid{grid-template-columns:1fr}#stops{max-height:none}.day .k{font-size:8px;letter-spacing:.03em}.day .small,.date-note,.day .route{font-size:10px}.day .title{font-size:12px}.day .block{padding:3px;border-left-width:2px}.day{border-radius:8px}}
-</style><body><header class="bar spread"><div><div class="k">Travel journal · 01</div><h1>Seoul, December</h1><div class="small">17–23 DEC 2026 · Ruth &amp; Erica · Myeongdong</div></div><div class="bar"><button id="export">匯出 JSON</button><button id="import">匯入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
-<main><aside><section class="panel"><h2>Add a place</h2><form id="add"><label>Naver Map 連結<input name="url" placeholder="貼上地點分享連結"></label><p id="lookup" class="small" role="status"></p><label>自訂標題（選填）<input name="blockTitle" maxlength="100"></label><label>地點名稱<input name="name" placeholder="原本的地點名稱"></label><label>韓文／英文地址<input name="address"></label><label>座標（選填）<input name="coord" placeholder="緯度, 經度"></label><div class="bar"><label>類型<br><select name="category"></select></label><label>參加者<br><select name="who"><option value="Both">兩人</option><option>Ruth</option><option>Erica</option></select></label></div><label>停留分鐘<input name="mins" type="number" min="0" value="60"></label><button class="solid">加入 Block 庫</button></form></section><section class="panel"><h2>Library</h2><div class="drop" id="lib"></div></section></aside>
-<section><div class="bar spread toolbar"><div class="bar"><button id="boardbtn" aria-pressed="true">行程看板</button><button id="mapbtn" aria-pressed="false">地圖模式</button></div><label class="small"><input id="include" type="checkbox" checked> 住宿為起／終點</label></div><p id="notice" class="small error" role="status" hidden></p><div id="hostel"></div><div id="board"><div id="days" class="days"></div><p class="small">按日期切換建議；按卡片標題開啟詳情。</p></div><div id="mapview" hidden><div class="bar toolbar"><label>地圖日期 <select id="mapday"></select></label><button id="fit">查看全部圖釘</button></div><div class="panel mapbox"><div id="map" aria-label="首爾行程地圖"></div><div id="stops"></div></div><p class="small">虛線不是交通路線；請按各段的 Google Maps 連結查詢公共交通。</p></div><section class="panel recs"><div class="bar spread"><h2>當日行程建議</h2><label>推薦日期 <select id="recday"></select></label></div><p id="why" class="small"></p><div id="recs" class="recgrid"></div></section></section></main>
-<dialog id="detail"><form id="detailsForm"><div class="bar spread"><div><div id="dtag" class="k"></div><h2 id="dname"></h2></div><button id="close" type="button">關閉</button></div><p id="dmeta" class="small"></p><label>自訂標題（選填）<input name="title" maxlength="100"></label><label id="categoryRow">類型<br><select name="category"></select></label><label id="coordRow">座標（選填）<input name="coord" placeholder="緯度, 經度"></label><label>備註<textarea name="note" rows="4"></textarea></label><label>加入相片（JPEG、PNG、WebP；每張卡最多 5 張）<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple></label><p id="dstatus" class="small" role="status"></p><div id="photos" class="photos"></div><p class="small">相片會壓縮，和備註一起儲存在本機瀏覽器；匯出 JSON 可備份或分享。</p><button id="saveDetail" class="solid">儲存詳情</button></form></dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seoul, December · Ruth & Erica</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#302a25;--paper:#f6efe5;--sand:#ede3d4;--card:#fffdf8;--line:#dfd3c4;--green:#436350}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:radial-gradient(#e4d8c8 1px,transparent 1px) var(--paper);background-size:22px 22px;font:14px/1.5 system-ui,sans-serif}
+body>header,main{max-width:1450px;margin:auto;padding:20px clamp(8px,2.4vw,36px)}
+body>header{border-bottom:1px solid var(--line);padding-top:27px}
+h1,h2,h3{font-family:Georgia,"Songti TC",serif;font-weight:500;line-height:1.15;margin:4px 0}
+h1{font-size:clamp(36px,6vw,65px)}
+h2{font-size:24px}
+h3{font-size:clamp(15px,2.3vw,26px)}
+p{margin:6px 0}
+.k{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#8b4738}
+.small{font-size:12px;color:#62584f}
+.bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+main{display:grid;grid-template-columns:266px minmax(0,1fr);gap:15px;align-items:start}
+.panel{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.panel+.panel,.recs{margin-top:12px}
+.toolbar{margin-bottom:11px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 9px;max-width:100%}
+button,summary{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:hover{border-color:var(--green)}
+.solid,button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+input:not([type=checkbox],[type=file]),textarea{width:100%;margin:2px 0 5px;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:white}
+form label{display:block;font-size:12px}
+form select{width:100%}
+.grid2{display:grid;grid-template-columns:1fr;gap:0}
+.cands{margin:2px 0 6px}
+.cand{display:block;width:100%;text-align:left;border-radius:9px;padding:5px 8px;margin:4px 0;background:#fff;border:1px solid var(--line);line-height:1.35}
+.cand[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#f2f7f1}
+.cand .n{font-weight:640}
+.manual{margin:6px 0}
+.manual summary{font-size:12px;color:#8b4738}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
+.day{min-width:0;min-height:145px;background:var(--sand);border:1px solid var(--line);padding:clamp(4px,1vw,12px);border-radius:13px;overflow-wrap:anywhere}
+.day.active{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.day header{border-bottom:1px solid var(--line);padding-bottom:6px}
+.day header button{border:0;background:transparent;text-align:left;border-radius:4px;padding:0;width:100%}
+.date-note{border-left:2px solid #aa91b1;padding-left:5px;color:#654b6e;font-size:12px}
+.drop{min-height:42px}
+.over{outline:2px dashed var(--green);border-radius:8px}
+.block{--cat:#6b6156;--tint:#faf5eb;margin:6px 0;padding:7px;background:var(--tint);border:1px solid var(--line);border-left:3px solid var(--cat);border-radius:9px;overflow-wrap:anywhere}
+.meal{--cat:#984934;--tint:#fbece3}
+.shopping{--cat:#8b5a24;--tint:#fcf1d9}
+.sightseeing{--cat:#356550;--tint:#eaf4ea}
+.flight{--cat:#654b6e;--tint:#f3ecf3}
+.lodging{--cat:#405d79;--tint:#eaf1f8}
+.block[draggable=true]{cursor:grab}
+.block .k{color:var(--cat)}
+.title{font-weight:680}
+.open{display:block;background:none;border:0;text-align:left;padding:0;border-radius:0;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#94897a55}
+.route{margin:4px 0 4px 5px;padding-left:5px;border-left:2px dotted var(--green);font-size:11px}
+.actions{font-size:11px;gap:3px}
+.actions button,.actions select{padding:1px 5px}
+a{color:#8b4738}
+.recgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mapbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,215px);gap:11px}
+#map{height:clamp(315px,58vh,610px);border-radius:11px;background:#eae5da;isolation:isolate}
+#stops{max-height:58vh;overflow:auto}
+.pin{width:28px;height:28px;border:2px solid white;border-radius:50%;display:grid;place-items:center;background:var(--green);color:white;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);width:min(640px,95vw);max-height:90vh;padding:18px}
+dialog::backdrop{background:#302a2577}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.photo img{width:100%;height:100px;object-fit:cover;border-radius:8px;display:block}
+.photo button{font-size:11px;margin-top:3px}
+.error{color:#8b3429}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr)}aside{grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}aside .panel+.panel{margin:0}}
+@media(max-width:650px){aside,.mapbox,.recgrid{grid-template-columns:1fr}.days{grid-template-columns:repeat(2,minmax(0,1fr))}#stops{max-height:none}.day .k{font-size:8px;letter-spacing:.03em}.day .small,.date-note,.day .route{font-size:10px}.day .title{font-size:12px}.day .block{padding:3px;border-left-width:2px}.day{border-radius:8px}}
+</style>
+</head>
+<body>
+
+<header class="bar spread">
+  <div>
+    <div class="k">Travel journal · 01</div>
+    <h1>Seoul, December</h1>
+    <div class="small">17–23 DEC 2026 · Ruth &amp; Erica · Myeongdong</div>
+  </div>
+  <div class="bar">
+    <button id="export">匯出 JSON</button>
+    <button id="import">匯入 JSON</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <section class="panel">
+      <h2>Add a place</h2>
+      <form id="add" autocomplete="off">
+        <label>地點名稱或連結
+          <input name="q" placeholder="貼 Naver／Google Maps 連結，或直接打地名" maxlength="600">
+        </label>
+        <p id="lookup" class="small" role="status">輸入地名（中英韓皆可）會自動找出座標，也可貼上地點分享連結。</p>
+        <div id="cands" class="cands"></div>
+        <div class="grid2">
+          <label>類型<select name="category"></select></label>
+          <label>參加者<select name="who"><option value="Both">兩人</option><option>Ruth</option><option>Erica</option></select></label>
+        </div>
+        <label>停留分鐘<input name="mins" type="number" min="0" step="15" value="60"></label>
+        <label>自訂標題（選填）<input name="blockTitle" maxlength="100"></label>
+        <details class="manual">
+          <summary>手動修改名稱／地址／座標</summary>
+          <label>地點名稱<input name="name"></label>
+          <label>地址<input name="address"></label>
+          <label>座標（緯度, 經度）<input name="coord" placeholder="37.5796, 126.9770"></label>
+          <input type="hidden" name="url">
+        </details>
+        <button class="solid">加入 Block 庫</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Library</h2>
+      <div class="drop" id="lib"></div>
+    </section>
+  </aside>
+
+  <section>
+    <div class="bar spread toolbar">
+      <div class="bar">
+        <button id="boardbtn" aria-pressed="true">行程看板</button>
+        <button id="mapbtn" aria-pressed="false">地圖模式</button>
+      </div>
+      <label class="small"><input id="include" type="checkbox" checked> 住宿為起／終點</label>
+    </div>
+    <p id="notice" class="small error" role="status" hidden></p>
+    <div id="hostel"></div>
+    <div id="board">
+      <div id="days" class="days"></div>
+      <p class="small">按日期切換建議；按卡片標題開啟詳情。</p>
+    </div>
+    <div id="mapview" hidden>
+      <div class="bar toolbar">
+        <label>地圖日期 <select id="mapday"></select></label>
+        <button id="fit">查看全部圖釘</button>
+      </div>
+      <div class="panel mapbox">
+        <div id="map" aria-label="首爾行程地圖"></div>
+        <div id="stops"></div>
+      </div>
+      <p class="small">虛線不是交通路線；請按各段的 Google Maps 連結查詢公共交通。</p>
+    </div>
+    <section class="panel recs">
+      <div class="bar spread">
+        <h2>當日行程建議</h2>
+        <label>推薦日期 <select id="recday"></select></label>
+      </div>
+      <p id="why" class="small"></p>
+      <div id="recs" class="recgrid"></div>
+    </section>
+  </section>
+</main>
+
+<dialog id="detail">
+  <form id="detailsForm">
+    <div class="bar spread">
+      <div><div id="dtag" class="k"></div><h2 id="dname"></h2></div>
+      <button id="close" type="button">關閉</button>
+    </div>
+    <p id="dmeta" class="small"></p>
+    <label>自訂標題（選填）<input name="title" maxlength="100"></label>
+    <label id="categoryRow">類型<br><select name="category"></select></label>
+    <label id="coordRow">座標（選填）<input name="coord" placeholder="緯度, 經度"></label>
+    <label>備註<textarea name="note" rows="4"></textarea></label>
+    <label>加入相片（JPEG、PNG、WebP；每張卡最多 5 張）<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <p id="dstatus" class="small" role="status"></p>
+    <div id="photos" class="photos"></div>
+    <p class="small">相片會壓縮，和備註一起儲存在本機瀏覽器；匯出 JSON 可備份或分享。</p>
+    <button id="saveDetail" class="solid">儲存詳情</button>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
 'use strict';
-// Optional production endpoint: HTTPS GET ?u=... returning {name,address,category,lat,lng}, with CORS for your Pages origin.
-const NAVER_ENDPOINT='[https://YOUR-SERVICE.onrender.com/api/naver](https://YOUR-SERVICE.onrender.com/api/naver)';
-const $=id=>document.getElementById(id), DAYS=Array.from({length:7},(_,i)=>'2026-12-'+(17+i)),WD=['四','五','六','日','一','二','三'],KEY='seoul2',NOTE={'2026-12-22':'Erica 延世大學開學日'};
-const HOME='HI Seoul Hostel Myeongdong West', ADDRESS='12-4 Chungmuro 2-ga, Jung District, Seoul';
-const CATS={other:'其他',meal:'Meal · 餐飲',shopping:'Shopping · 購物',sightseeing:'Sightseeing / Experience · 景點體驗',flight:'Flight · 航班',lodging:'Stay · 住宿'};
-const FLIGHTS=[['f1',0,'Ruth','CX410','09:20 HKG T1 → 13:50 ICN T1'],['f2',1,'Erica','YP802','13:40 HKG T1 → 18:20 ICN T1'],['f3',6,'Ruth','CX417','10:00 ICN T1 → 13:15 HKG T1']];
-const date=d=>d.slice(5).replace('-','/'), label=d=>date(d)+'（'+WD[DAYS.indexOf(d)]+'）', text=x=>typeof x==='string'?x:'', title=b=>b.blockTitle||b.name;
-const PLACES=[['景福宮',37.5796,126.9770],['北村韓屋村',37.5826,126.9830],['仁寺洞',37.5744,126.9856],['國立中央博物館',37.5240,126.9804],['國立故宮博物館',37.5788,126.9742],['昌德宮',37.5826,126.9910],['明洞聖堂',37.5633,126.9873],['南大門市場',37.5591,126.9778,'shopping'],['N 首爾塔',37.5512,126.9882],['東大門設計廣場 DDP',37.5670,127.0090],['廣藏市場',37.5700,126.9997,'shopping']].map(([name,lat,lng,category='sightseeing'])=>({name,lat,lng,category,who:'Both',mins:60,url:'https://map.naver.com/p/search/'+encodeURIComponent(name)}));
-function coord(b){return Number.isFinite(b?.lat)&&Number.isFinite(b?.lng)&&Math.abs(b.lat)<=90&&Math.abs(b.lng)<=180?{lat:b.lat,lng:b.lng}:null}
-function parse(t){if(!/^\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*$/.test(t))return null;const [lat,lng]=t.split(',').map(Number);return coord({lat,lng})}
-function safe(s){try{const u=new URL(s);return u.protocol==='https:'&&['map.naver.com','m.map.naver.com','naver.me','place.naver.com','m.place.naver.com'].includes(u.hostname)?u.href:''}catch{return ''}}
-function infer(s){if(/bakery|cafe|café|coffee|restaurant|food|meal|dessert|음식|식당|요리|카페|베이커리|餐|咖啡|甜品|麵包/i.test(s))return 'meal';if(/shopping|shop|store|market|boutique|outlet|쇼핑|백화점|시장|상점|購物|商店|市場|百貨/i.test(s))return 'shopping';if(/museum|gallery|palace|tourist|attraction|park|experience|landmark|박물관|미술관|궁궐|관광|체험|공원|博物館|美術館|宮殿|景點|公園|體驗|景福宮|昌德宮/i.test(s))return 'sightseeing';return 'other'}
-const editable=['other','meal','shopping','sightseeing','lodging'];
-const imgOK=x=>typeof x==='string'&&x.length<280000&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(x);
-const photos=a=>Array.isArray(a)?a.filter(imgOK).slice(0,5):[];
-const extras=b=>({blockTitle:text(b?.blockTitle).trim().slice(0,100),note:text(b?.note),photos:photos(b?.photos)});
-function normal(raw){const s={blocks:Object.create(null),lib:[],days:Object.fromEntries(DAYS.map(d=>[d,[]])),includeHome:raw?.includeHome!==false,home:{id:'home',name:HOME,address:ADDRESS,category:'lodging',...extras(raw?.home),...coord(raw?.home)}};
- const positions=new Map(),seen=new Set(['n1','home']);for(const [id,i,who,name,info] of FLIGHTS){s.blocks[id]={id,who,name,info,category:'flight',fixed:true,...extras(raw?.blocks?.[id])};if(text(raw?.blocks?.[id]?.note).includes('票價截圖為 12/18'))s.blocks[id].note='';positions.set(id,DAYS[i])}
- for(const d of ['lib',...DAYS]){const dest=d==='lib'?s.lib:s.days[d],src=d==='lib'?raw?.lib:raw?.days?.[d];if(!Array.isArray(src))continue;for(const id of src){if(typeof id!=='string'||seen.has(id))continue;if(positions.has(id)){if(positions.get(id)===d){dest.push(id);seen.add(id)}continue}if(!Object.hasOwn(raw?.blocks||{},id))continue;const b=raw.blocks[id];if(!text(b?.name).trim())continue;s.blocks[id]={id,name:b.name,address:text(b.address),who:text(b.who)||'Both',mins:Math.max(0,Number(b.mins)||0),category:editable.includes(b.category)?b.category:infer(b.category+' '+b.name),url:safe(b.url),...extras(b),...coord(b)};dest.push(id);seen.add(id)}}for(const [id,d] of positions)if(!seen.has(id))s.days[d].unshift(id);return s}
-function read(){try{if(location.hash.startsWith('#d=')){const t=new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(location.hash.slice(3))),c=>c.charCodeAt(0)));return normal(JSON.parse(t))}}catch{}try{return normal(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return normal(null)}}
-let S=read(), active=DAYS[0], mode='board', drag=null, map,layer,extent=[],selected=null,draft=[],uploading=false;
-const list=d=>d==='lib'?S.lib:S.days[d], stops=d=>list(d).map(id=>S.blocks[id]).filter(b=>!b.fixed), form=$('add'), df=$('detailsForm'),field=(f,n)=>f.elements.namedItem(n);
-function message(t){$('notice').hidden=!t;$('notice').textContent=t}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(location.hash.startsWith('#d='))history.replaceState(null,'',location.href.split('#')[0]);message('');render();return true}catch{message('此瀏覽器未能儲存資料，可能已用盡空間。請匯出 JSON 備份，或減少圖片。');render();return false}}
-function el(tag,cl,txt){const n=document.createElement(tag);if(cl)n.className=cl;if(txt!==undefined)n.textContent=txt;return n}
-function btn(txt,fn,cl){const b=el('button',cl,txt);b.type='button';b.onclick=fn;return b}
-function link(txt,url){const a=el('a','',txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
-for(const f of [form,df])for(const k of editable)field(f,'category').add(new Option(CATS[k],k));
-function route(a,b,full=false){const spot=x=>coord(x)?x.lat+','+x.lng:x.address||x.name+' Seoul';const r=el('div','route',full?title(a)+' → '+title(b)+' · ':undefined);r.append(link('Google Maps ↗','https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin:spot(a),destination:spot(b),travelmode:'transit'})));r.title=title(a)+' → '+title(b);return r}
-function move(id,d,i){if(!S.blocks[id]||S.blocks[id].fixed||!list(d))return;for(const k of ['lib',...DAYS]){const a=list(k),j=a.indexOf(id);if(j>=0)a.splice(j,1)}const a=list(d);a.splice(i??a.length,0,id);if(d!=='lib')active=d;save()}
-function add(b,d='lib',i){const id=globalThis.crypto?.randomUUID?.()||('b'+Date.now()+Math.random().toString(36).slice(2));S.blocks[id]={...extras(b),...b,id};const a=list(d);a.splice(i??a.length,0,id);save()}
-function card(b,d){const box=el('article','block '+b.category), movable=b.id!=='home'&&!b.fixed;box.dataset.id=b.id;box.draggable=movable;if(movable){box.ondragstart=e=>{drag=b.id;e.dataTransfer.setData('text/plain',b.id)};box.ondragend=()=>{drag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))}}
-box.append(el('div','k',CATS[b.category]+(b.fixed?' · '+b.who:'')),btn(title(b),()=>openDetail(b),'title open'));if(title(b)!==b.name)box.append(el('div','small',b.name));const meta=[b.info,b.address,b.mins?b.mins+' 分':'',movable?(b.who==='Both'?'兩人':b.who):'',b.photos?.length?b.photos.length+' 張相片':''].filter(Boolean).join(' · ');if(meta)box.append(el('div','small',meta));if(movable){const m=el('details','small'),bar=el('div','bar actions'),sel=el('select');sel.setAttribute('aria-label','移動 '+title(b));for(const k of ['lib',...DAYS])sel.add(new Option(k==='lib'?'Block 庫':label(k),k,false,k===d));sel.onchange=()=>move(b.id,sel.value);const step=dir=>{const a=list(d),i=a.indexOf(b.id),j=i+dir;if(a[j]&&!S.blocks[a[j]]?.fixed){[a[i],a[j]]=[a[j],a[i]];save()}};bar.append(sel,btn('↑',()=>step(-1)),btn('↓',()=>step(1)),btn('刪除',()=>{if(confirm('刪除 '+title(b)+'？')){list(d).splice(list(d).indexOf(b.id),1);delete S.blocks[b.id];save()}}));m.append(el('summary','','移動或排序'),bar);box.append(m)}return box}
-function drop(n,d){n.ondragover=e=>{if(!drag)return;e.preventDefault();n.classList.add('over')};n.ondragleave=e=>{if(!(e.relatedTarget instanceof Node)||!n.contains(e.relatedTarget))n.classList.remove('over')};n.ondrop=e=>{e.preventDefault();n.classList.remove('over');if(!drag)return;const cards=[...n.querySelectorAll('.block[data-id]')].filter(k=>k.dataset.id!==drag);const i=cards.findIndex(c=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2});move(drag,d,i<0?cards.length:i);drag=null}}
-function openDetail(b){selected=b;draft=[...(b.photos||[])];$('dtag').textContent=CATS[b.category];$('dname').textContent=b.name;$('dmeta').replaceChildren(el('span','',[b.info,b.address,b.who==='Both'?'兩人':b.who].filter(Boolean).join(' · ')));if(b.url)$('dmeta').append(' · ',link('Naver Map ↗',b.url));$('categoryRow').hidden=b.fixed||b.id==='home';$('coordRow').hidden=!!b.fixed;field(df,'category').value=b.category;field(df,'title').value=b.blockTitle||'';field(df,'note').value=b.note||'';field(df,'coord').value=coord(b)?b.lat+', '+b.lng:'';$('dstatus').textContent='';$('images').value='';drawPhotos();$('detail').showModal()}
-function drawPhotos(){const out=$('photos');out.replaceChildren();draft.forEach((v,i)=>{const a=el('div','photo'),im=el('img');im.src=v;im.alt='行程相片 '+(i+1);a.append(im,btn('移除',()=>{draft.splice(i,1);drawPhotos()}));out.append(a)})}
-async function compress(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15000000)throw Error('請選擇 15 MB 以下的 JPEG、PNG 或 WebP。');const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const c=el('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);for(const q of [.8,.65,.5,.32,.2]){const v=c.toDataURL('image/jpeg',q);if(imgOK(v))return v}throw Error('此相片壓縮後仍太大。')}finally{URL.revokeObjectURL(u)}}
-$('images').onchange=async e=>{if(uploading)return;const files=[...e.target.files];e.target.value='';const limit=5-draft.length;uploading=true;$('saveDetail').disabled=true;$('images').disabled=true;const who=selected;let errors=files.length>limit?['每張卡最多五張相片。']:[];try{for(const f of files.slice(0,limit)){try{const v=await compress(f);if(selected!==who||!$('detail').open)break;draft.push(v)}catch(err){errors.push(err.message)}}if(selected===who&&$('detail').open){$('dstatus').textContent=errors.join(' ');drawPhotos()}}finally{uploading=false;$('images').disabled=false;$('saveDetail').disabled=false}};
-$('close').onclick=()=>$('detail').close();$('detail').onclose=()=>{selected=null;draft=[]};df.onsubmit=e=>{e.preventDefault();if(!selected||uploading)return;const b=selected,t=field(df,'coord').value.trim(),p=parse(t);if(!b.fixed&&t&&!p){$('dstatus').textContent='請檢查座標格式：緯度, 經度。';return}const old={...b};Object.assign(b,{blockTitle:field(df,'title').value.trim().slice(0,100),note:field(df,'note').value,photos:[...draft]});if(!b.fixed){if(b.id!=='home')b.category=field(df,'category').value;if(p)Object.assign(b,p);else{delete b.lat;delete b.lng}}if(save())$('detail').close();else{delete b.lat;delete b.lng;Object.assign(b,old);$('dstatus').textContent='未能儲存。請減少圖片或匯出其他行程後騰出瀏覽器空間。';render()}};
-function render(){$('include').checked=S.includeHome;$('hostel').replaceChildren(card(S.home));$('lib').replaceChildren(...list('lib').map(id=>card(S.blocks[id],'lib')));if(!S.lib.length)$('lib').append(el('p','small','先新增地點，再把卡片排進日期。'));drop($('lib'),'lib');$('days').replaceChildren();DAYS.forEach((d,i)=>{const col=el('section','day'+(d===active?' active':'')),head=el('header'),z=el('div','drop'),pick=btn('',()=>selectDay(d));pick.append(el('span','k','Day 0'+(i+1)),el('h3','',label(d)));head.append(pick);if(NOTE[d])head.append(el('p','date-note',NOTE[d]));col.append(head,z);let prev=S.includeHome?S.home:null,has=false;for(const id of list(d)){const b=S.blocks[id];if(!b.fixed){if(prev)z.append(route(prev,b));prev=b;has=true}z.append(card(b,d))}if(has&&S.includeHome)z.append(route(prev,S.home));if(!list(d).length)z.append(el('p','small','未排行程'));drop(z,d);$('days').append(col)});drawRecs();if(mode==='map')drawMap()}
-const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,x)))};
-function recs(xs,used){const anchors=xs.filter(coord);if(!anchors.length)return [];return PLACES.filter(p=>!used.some(b=>b.name===p.name||(coord(b)&&km(b,p)<.04))).map(p=>{const a=[...anchors].sort((a,b)=>km(a,p)-km(b,p))[0];const slots=[];for(let i=0;i<=xs.length;i++){const l=xs[i-1],r=xs[i];if(coord(l)&&coord(r))slots.push({l,r,c:Math.max(0,km(l,p)+km(p,r)-km(l,r))});else if((!l&&coord(r))||(!r&&coord(l)))slots.push({l,r,c:km(l||r,p)})}const slot=slots.sort((l,r)=>l.c-r.c)[0];return {p,a,d:km(a,p),slot,score:km(a,p)+(slot?.c||0)*.45}}).filter(x=>x.d<=4).sort((a,b)=>a.score-b.score).slice(0,3)}
-function drawRecs(){const out=$('recs'),xs=stops(active),n=xs.filter(coord).length,rs=recs(xs,DAYS.flatMap(stops));out.replaceChildren();$('recday').value=active;$('why').textContent=!xs.length?'先在這天加入一個地點。':!n?'先在地點詳情補上座標。':!rs.length?'4 公里直線範圍內暫無未安排的內建景點。':'從內建景點按距離與順序推薦；未核對開放時間或交通。';for(const {p,a,d,slot} of rs){const day=active,r=el('div','block '+p.category);r.append(el('div','title',p.name),el('div','small','離 '+title(a)+' 約 '+d.toFixed(1)+' km'));if(slot)r.append(el('div','small','建議：'+(slot.l&&slot.r?title(slot.l)+' 與 '+title(slot.r)+' 之間':slot.l?title(slot.l)+' 之後':title(slot.r)+' 之前')));r.append(btn('加入 '+date(day),()=>{const l=list(day),i=slot?.r?l.indexOf(slot.r.id):slot?.l?l.indexOf(slot.l.id)+1:undefined;add(p,day,i>=0?i:undefined)},'solid'));out.append(r)}}
-function selectDay(d){active=d;if(mode==='map')$('mapday').value=d;render()}
-let request, timer,seq=0;
-function prefill(){clearTimeout(timer);request?.abort();const id=++seq,u=safe(field(form,'url').value.trim());$('lookup').textContent=NAVER_ENDPOINT?'貼上 Naver 地點分享連結即可嘗試讀取。':'GitHub Pages 尚未接上 Naver 查詢服務；完整連結若帶有地點名稱或座標，網站可直接讀取。';if(!u)return;const p=new URL(u),q=p.searchParams;let n=q.get('title')||'';try{n||=decodeURIComponent(p.pathname.match(/\/search\/([^/]+)/)?.[1]||'')}catch{};if(n&&!field(form,'name').value)field(form,'name').value=n;if(q.get('lat')?.trim()&&q.get('lng')?.trim()){const c=coord({lat:+q.get('lat'),lng:+q.get('lng')});if(c&&!field(form,'coord').value)field(form,'coord').value=c.lat+', '+c.lng}if(!NAVER_ENDPOINT)return;$('lookup').textContent='正在讀取 Naver…';timer=setTimeout(async()=>{request=new AbortController();try{const t=new URL(NAVER_ENDPOINT);if(t.protocol!=='https:')throw Error();t.searchParams.set('u',u);const r=await fetch(t,{signal:request.signal}),o=await r.json();if(id!==seq)return;if(!r.ok||!text(o.name))throw Error();field(form,'name').value=o.name;field(form,'address').value=text(o.address);const c=coord(o);field(form,'coord').value=c?c.lat+', '+c.lng:'';field(form,'category').value=infer(text(o.category)+' '+o.name);$('lookup').textContent=c?'已帶入 Naver 資料，可調整分類。':'已帶入地點；Naver 未回傳可確認座標。'}catch(e){if(id===seq&&e.name!=='AbortError')$('lookup').textContent='未能讀取地點。請檢查連結及查詢服務。'}},300)}
-field(form,'url').oninput=()=>{for(const n of ['name','address','coord'])field(form,n).value='';field(form,'category').value='other';prefill()};prefill();
-form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),u=text(f.get('url')).trim(),url=safe(u),name=text(f.get('name')).trim(),t=text(f.get('coord')).trim(),p=parse(t);if(u&&!url)return alert('請輸入有效的 Naver Map 分享連結。');if(!name)return alert('尚未讀到地點名稱。可接上 Naver 查詢服務，或先填原地點名稱。');if(t&&!p)return alert('座標格式：緯度, 經度。');add({name,url,address:text(f.get('address')).trim(),blockTitle:text(f.get('blockTitle')).trim().slice(0,100),mins:+f.get('mins'),who:f.get('who'),category:f.get('category')==='other'?infer(name):f.get('category'),...p});form.reset();prefill()};
-function setMode(m){mode=m;$('board').hidden=m!=='board';$('mapview').hidden=m!=='map';$('boardbtn').setAttribute('aria-pressed',String(m==='board'));$('mapbtn').setAttribute('aria-pressed',String(m==='map'));if(m==='map')$('mapday').value=active;render()}
-const center=[37.5665,126.978];function fit(){if(!map)return;map.invalidateSize();if(extent.length>1)map.fitBounds(extent,{padding:[34,34],maxZoom:15});else map.setView(extent[0]||center,extent.length?15:12)}
-function drawMap(){const d=$('mapday').value,side=$('stops');side.replaceChildren();extent=[];const offline=!window.L;$('map').hidden=offline;$('map').parentElement.style.gridTemplateColumns=offline?'1fr':'';if(offline)side.append(el('p','small','底圖元件未能載入；仍可開啟地點詳情和路線。'));if(!offline&&!map){map=L.map('map',{scrollWheelZoom:false}).setView(center,12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);layer=L.layerGroup().addTo(map)}if(layer)layer.clearLayers();
- function pin(b,n){const row=el('div','block '+b.category);row.append(btn(n+' · '+title(b),()=>openDetail(b),'title open'));if(b.address)row.append(el('div','small',b.address));const c=coord(b);if(!c)row.append(el('div','small','未有座標'));else if(map){const p=[c.lat,c.lng];extent.push(p);const icon=L.divIcon({className:'',html:`<span class="pin">${n}</span>`,iconSize:[28,28],iconAnchor:[14,14]});L.marker(p,{icon,title:title(b),alt:title(b)}).addTo(layer).on('click',()=>openDetail(b))}side.append(row)}
- function segment(a,b){side.append(route(a,b,true));if(d!=='all'&&map&&coord(a)&&coord(b))L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#8b4738',weight:2,dashArray:'5 8',interactive:false}).addTo(layer)}
- if(NOTE[d])side.append(el('p','date-note',NOTE[d]));if(S.includeHome)pin(S.home,'H');for(const day of d==='all'?DAYS:[d]){const xs=stops(day);if(d==='all'&&xs.length)side.append(el('div','k',label(day)));let prev=S.includeHome?S.home:null;xs.forEach((b,i)=>{if(prev)segment(prev,b);pin(b,i+1);prev=b});if(xs.length&&S.includeHome)segment(prev,S.home);for(const id of list(day)){const b=S.blocks[id];if(b.fixed)side.append(btn(label(day)+' · '+title(b),()=>openDetail(b),'small open'))}}if(map)requestAnimationFrame(()=>{if(mode==='map')fit()})}
-$('mapday').append(new Option('全部日期','all'),...DAYS.map(d=>new Option(label(d),d)));$('recday').append(...DAYS.map(d=>new Option(label(d),d)));$('mapday').onchange=()=>{if($('mapday').value!=='all')active=$('mapday').value;render()};$('recday').onchange=e=>selectDay(e.target.value);$('fit').onclick=fit;$('boardbtn').onclick=()=>setMode('board');$('mapbtn').onclick=()=>setMode('map');$('include').onchange=e=>{S.includeHome=e.target.checked;save()};
-$('export').onclick=()=>{const a=el('a');a.download='seoul-trip.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
-$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>8000000)throw Error();const o=JSON.parse(await f.text());if(!o||!o.blocks||!o.days||!Array.isArray(o.lib))throw Error();if(confirm('以這份 JSON 取代目前行程？')){const old=S;S=normal(o);if(!save()){S=old;render()}}}catch{alert('無法讀取行程 JSON，或檔案過大。')}finally{e.target.value=''}};render();
-</script></body></html>
+
+/* ── 設定 ────────────────────────────────────────────────
+   網站本身完全靜態：貼連結或打地名 → 解析 → OpenStreetMap
+   地理編碼（免 API key、免伺服器）。
+
+   SHORT_LINK_ENDPOINT 只用於展開 naver.me / maps.app.goo.gl
+   這類短連結——瀏覽器基於 CORS 無法自行跟隨跳轉。留空時
+   網站仍可正常使用，只是遇到短連結會提示你貼完整網址。   */
+const SHORT_LINK_ENDPOINT = '';
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const MIN_GAP = 1100;          // OSM 禮貌間隔：每秒最多一次
+const MAX_EDGE = 900;          // 相片長邊上限
+const PHOTO_TARGET = 130000;   // 單張相片 data URI 目標大小
+
+const $ = id => document.getElementById(id);
+const DAYS = Array.from({length:7},(_,i)=>'2026-12-'+(17+i));
+const WD = ['四','五','六','日','一','二','三'];
+const KEY = 'seoul2';
+const GEOKEY = 'seoul2:geo';
+const NOTE = {'2026-12-22':'Erica 延世大學開學日'};
+const HOME = 'HI Seoul Hostel Myeongdong West';
+const ADDRESS = '12-4 Chungmuro 2-ga, Jung District, Seoul';
+const CATS = {
+  other:'其他',
+  meal:'Meal · 餐飲',
+  shopping:'Shopping · 購物',
+  sightseeing:'Sightseeing / Experience · 景點體驗',
+  flight:'Flight · 航班',
+  lodging:'Stay · 住宿'
+};
+const FLIGHTS = [
+  ['f1',0,'Ruth','CX410','09:20 HKG T1 → 13:50 ICN T1'],
+  ['f2',1,'Erica','YP802','13:40 HKG T1 → 18:20 ICN T1'],
+  ['f3',6,'Ruth','CX417','10:00 ICN T1 → 13:15 HKG T1']
+];
+const PLACES = [
+  ['景福宮',37.5796,126.9770],
+  ['北村韓屋村',37.5826,126.9830],
+  ['仁寺洞',37.5744,126.9856],
+  ['國立中央博物館',37.5240,126.9804],
+  ['國立故宮博物館',37.5788,126.9742],
+  ['昌德宮',37.5826,126.9910],
+  ['明洞聖堂',37.5633,126.9873],
+  ['南大門市場',37.5591,126.9778,'shopping'],
+  ['N 首爾塔',37.5512,126.9882],
+  ['東大門設計廣場 DDP',37.5670,127.0090],
+  ['廣藏市場',37.5700,126.9997,'shopping']
+].map(([name,lat,lng,category='sightseeing'])=>({
+  name,lat,lng,category,who:'Both',mins:60,
+  url:'https://map.naver.com/p/search/'+encodeURIComponent(name)
+}));
+
+/* ── 小工具 ───────────────────────────────────────────── */
+const date = d => d.slice(5).replace('-','/');
+const label = d => date(d)+'（'+WD[DAYS.indexOf(d)]+'）';
+const text = x => typeof x==='string' ? x : '';
+const title = b => b.blockTitle || b.name;
+const el = (tag,cl,txt) => { const n=document.createElement(tag); if(cl)n.className=cl; if(txt!==undefined)n.textContent=txt; return n };
+const btn = (txt,fn,cl) => { const b=el('button',cl,txt); b.type='button'; b.onclick=fn; return b };
+const link = (txt,url) => { const a=el('a','',txt); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+function coord(b){
+  return Number.isFinite(b?.lat) && Number.isFinite(b?.lng)
+    && Math.abs(b.lat)<=90 && Math.abs(b.lng)<=180 ? {lat:b.lat,lng:b.lng} : null;
+}
+function parseCoordText(t){
+  if(!/^\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*$/.test(String(t))) return null;
+  const [lat,lng] = String(t).split(',').map(Number);
+  return coord({lat,lng});
+}
+const HOSTS = ['map.naver.com','m.map.naver.com','naver.me','place.naver.com','m.place.naver.com',
+  'www.google.com','google.com','maps.google.com','maps.app.goo.gl','goo.gl','www.google.co.kr'];
+const SHORT_HOSTS = ['naver.me','maps.app.goo.gl','goo.gl'];
+function safe(s){
+  try{
+    const u = new URL(String(s));
+    return u.protocol==='https:' && HOSTS.includes(u.hostname) ? u.href : '';
+  }catch{ return '' }
+}
+function infer(s){
+  s = String(s||'');
+  if(/bakery|cafe|café|coffee|restaurant|food|meal|dessert|brunch|bistro|bar\b|pub|음식|식당|요리|카페|베이커리|餐|咖啡|甜品|麵包|食堂|燒肉|烤肉/i.test(s)) return 'meal';
+  if(/shopping|shop|store|market|boutique|outlet|mall|쇼핑|백화점|시장|상점|마트|免稅|購物|商店|市場|百貨|超市/i.test(s)) return 'shopping';
+  if(/museum|gallery|palace|tourist|attraction|park|experience|landmark|temple|shrine|박물관|미술관|궁궐|관광|체험|공원|사찰|성당|博物館|美術館|宮殿|景點|公園|體驗|寺|聖堂|塔|宮/i.test(s)) return 'sightseeing';
+  return 'other';
+}
+
+/* ── 資料模型 ─────────────────────────────────────────── */
+const editable = ['other','meal','shopping','sightseeing','lodging'];
+const imgOK = x => typeof x==='string' && x.length<280000 && /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(x);
+const photos = a => Array.isArray(a) ? a.filter(imgOK).slice(0,5) : [];
+const extras = b => ({
+  blockTitle: text(b?.blockTitle).trim().slice(0,100),
+  note: text(b?.note),
+  photos: photos(b?.photos)
+});
+
+function normal(raw){
+  const s = {
+    blocks: Object.create(null),
+    lib: [],
+    days: Object.fromEntries(DAYS.map(d=>[d,[]])),
+    includeHome: raw?.includeHome!==false,
+    home: {id:'home',name:HOME,address:ADDRESS,category:'lodging',...extras(raw?.home),...coord(raw?.home)}
+  };
+  const positions = new Map(), seen = new Set(['n1','home']);
+  for(const [id,i,who,name,info] of FLIGHTS){
+    s.blocks[id] = {id,who,name,info,category:'flight',fixed:true,...extras(raw?.blocks?.[id])};
+    if(text(raw?.blocks?.[id]?.note).includes('票價截圖為 12/18')) s.blocks[id].note='';
+    positions.set(id,DAYS[i]);
+  }
+  for(const d of ['lib',...DAYS]){
+    const dest = d==='lib' ? s.lib : s.days[d];
+    const src = d==='lib' ? raw?.lib : raw?.days?.[d];
+    if(!Array.isArray(src)) continue;
+    for(const id of src){
+      if(typeof id!=='string' || seen.has(id)) continue;
+      if(positions.has(id)){
+        if(positions.get(id)===d){ dest.push(id); seen.add(id) }
+        continue;
+      }
+      if(!Object.hasOwn(raw?.blocks||{},id)) continue;
+      const b = raw.blocks[id];
+      if(!text(b?.name).trim()) continue;
+      s.blocks[id] = {
+        id, name:b.name,
+        address:text(b.address),
+        who:text(b.who)||'Both',
+        mins:Math.max(0,Number(b.mins)||0),
+        category: editable.includes(b.category) ? b.category : infer(text(b.category)+' '+b.name),
+        url:safe(b.url),
+        ...extras(b), ...coord(b)
+      };
+      dest.push(id); seen.add(id);
+    }
+  }
+  for(const [id,d] of positions) if(!seen.has(id)) s.days[d].unshift(id);
+  return s;
+}
+
+function read(){
+  try{
+    if(location.hash.startsWith('#d=')){
+      const t = new TextDecoder().decode(
+        Uint8Array.from(atob(decodeURIComponent(location.hash.slice(3))), c=>c.charCodeAt(0))
+      );
+      return normal(JSON.parse(t));
+    }
+  }catch{}
+  try{ return normal(JSON.parse(localStorage.getItem(KEY)||'null')) }catch{ return normal(null) }
+}
+
+let S = read(), active = DAYS[0], mode = 'board', drag = null;
+let map, layer, extent = [], selected = null, draft = [], uploading = false;
+
+const list = d => d==='lib' ? S.lib : S.days[d];
+const stops = d => list(d).map(id=>S.blocks[id]).filter(b=>!b.fixed);
+const form = $('add'), df = $('detailsForm');
+const field = (f,n) => f.elements.namedItem(n);
+
+function message(t){ $('notice').hidden = !t; $('notice').textContent = t }
+function say(t){ const n=$('lookup'); n.className='small'+(t&&t.err?' error':''); n.textContent = t? (t.err||t.msg) : '' }
+
+const LIMIT = 4200000;   // 瀏覽器 localStorage 約 5M 字元，留一點餘量
+function save(){
+  let json;
+  try{ json = JSON.stringify(S) }catch{ message('資料無法序列化，請匯出備份後重設。'); return false }
+  if(json.length > LIMIT){
+    message('行程資料已接近瀏覽器上限（通常是相片太多）。請先匯出 JSON 備份，再刪掉幾張相片。');
+    return false;
+  }
+  try{
+    localStorage.setItem(KEY,json);
+    if(location.hash.startsWith('#d=')) history.replaceState(null,'',location.href.split('#')[0]);
+    message(''); render(); return true;
+  }catch{
+    message('此瀏覽器未能儲存資料，可能已用盡空間。請匯出 JSON 備份，或減少圖片。');
+    render(); return false;
+  }
+}
+
+function move(id,d,i){
+  if(!S.blocks[id] || S.blocks[id].fixed || !list(d)) return;
+  for(const k of ['lib',...DAYS]){
+    const a = list(k), j = a.indexOf(id);
+    if(j>=0) a.splice(j,1);
+  }
+  const a = list(d);
+  a.splice(i ?? a.length, 0, id);
+  if(d!=='lib') active = d;
+  save();
+}
+function add(b,d='lib',i){
+  const id = globalThis.crypto?.randomUUID?.() || ('b'+Date.now()+Math.random().toString(36).slice(2));
+  S.blocks[id] = {...extras(b), ...b, id};
+  const a = list(d);
+  a.splice(i ?? a.length, 0, id);
+  save();
+}
+
+/* ── 畫看板 ───────────────────────────────────────────── */
+function route(a,b,full=false){
+  const spot = x => coord(x) ? x.lat+','+x.lng : (x.address || x.name+' Seoul');
+  const r = el('div','route', full ? title(a)+' → '+title(b)+' · ' : undefined);
+  r.append(link('Google Maps ↗','https://www.google.com/maps/dir/?'+new URLSearchParams({
+    api:'1', origin:spot(a), destination:spot(b), travelmode:'transit'
+  })));
+  r.title = title(a)+' → '+title(b);
+  return r;
+}
+
+function card(b,d){
+  const box = el('article','block '+b.category);
+  const movable = b.id!=='home' && !b.fixed;
+  box.dataset.id = b.id;
+  box.draggable = movable;
+  if(movable){
+    box.ondragstart = e => { drag=b.id; e.dataTransfer.setData('text/plain',b.id) };
+    box.ondragend = () => { drag=null; document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')) };
+  }
+  box.append(el('div','k',CATS[b.category]+(b.fixed?' · '+b.who:'')), btn(title(b),()=>openDetail(b),'title open'));
+  if(title(b)!==b.name) box.append(el('div','small',b.name));
+  const meta = [
+    b.info, b.address, b.mins?b.mins+' 分':'',
+    movable ? (b.who==='Both'?'兩人':b.who) : '',
+    b.photos?.length ? b.photos.length+' 張相片' : ''
+  ].filter(Boolean).join(' · ');
+  if(meta) box.append(el('div','small',meta));
+  if(movable){
+    const m = el('details','small'), bar = el('div','bar actions'), sel = el('select');
+    sel.setAttribute('aria-label','移動 '+title(b));
+    for(const k of ['lib',...DAYS]) sel.add(new Option(k==='lib'?'Block 庫':label(k), k, false, k===d));
+    sel.onchange = () => move(b.id, sel.value);
+    const step = dir => {
+      const a = list(d), i = a.indexOf(b.id), j = i+dir;
+      if(a[j] && !S.blocks[a[j]]?.fixed){ [a[i],a[j]]=[a[j],a[i]]; save() }
+    };
+    bar.append(sel, btn('↑',()=>step(-1)), btn('↓',()=>step(1)), btn('刪除',()=>{
+      if(confirm('刪除 '+title(b)+'？')){ list(d).splice(list(d).indexOf(b.id),1); delete S.blocks[b.id]; save() }
+    }));
+    m.append(el('summary','','移動或排序'), bar);
+    box.append(m);
+  }
+  return box;
+}
+
+function drop(n,d){
+  n.ondragover = e => { if(!drag) return; e.preventDefault(); n.classList.add('over') };
+  n.ondragleave = e => { if(!(e.relatedTarget instanceof Node) || !n.contains(e.relatedTarget)) n.classList.remove('over') };
+  n.ondrop = e => {
+    e.preventDefault(); n.classList.remove('over');
+    if(!drag) return;
+    const cards = [...n.querySelectorAll('.block[data-id]')].filter(k=>k.dataset.id!==drag);
+    const i = cards.findIndex(c=>{ const r=c.getBoundingClientRect(); return e.clientY<r.top+r.height/2 });
+    move(drag, d, i<0?cards.length:i);
+    drag = null;
+  };
+}
+
+function render(){
+  $('include').checked = S.includeHome;
+  $('hostel').replaceChildren(card(S.home));
+  $('lib').replaceChildren(...list('lib').map(id=>card(S.blocks[id],'lib')));
+  if(!S.lib.length) $('lib').append(el('p','small','先新增地點，再把卡片排進日期。'));
+  drop($('lib'),'lib');
+  $('days').replaceChildren();
+  DAYS.forEach((d,i)=>{
+    const col = el('section','day'+(d===active?' active':'')), head = el('header'), z = el('div','drop');
+    const pick = btn('',()=>selectDay(d));
+    pick.append(el('span','k','Day 0'+(i+1)), el('h3','',label(d)));
+    head.append(pick);
+    if(NOTE[d]) head.append(el('p','date-note',NOTE[d]));
+    col.append(head,z);
+    let prev = S.includeHome ? S.home : null, has = false;
+    for(const id of list(d)){
+      const b = S.blocks[id];
+      if(!b.fixed){ if(prev) z.append(route(prev,b)); prev = b; has = true }
+      z.append(card(b,d));
+    }
+    if(has && S.includeHome) z.append(route(prev,S.home));
+    if(!list(d).length) z.append(el('p','small','未排行程'));
+    drop(z,d);
+    $('days').append(col);
+  });
+  drawRecs();
+  if(mode==='map') drawMap();
+}
+
+/* ── 建議行程 ─────────────────────────────────────────── */
+const km = (a,b) => {
+  const r = Math.PI/180;
+  const x = Math.sin((b.lat-a.lat)*r/2)**2
+    + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,x)));
+};
+
+function recs(xs,used){
+  const anchors = xs.filter(coord);
+  if(!anchors.length) return [];
+  return PLACES
+    .filter(p => !used.some(b=>b.name===p.name || (coord(b) && km(b,p)<.04)))
+    .map(p=>{
+      const a = [...anchors].sort((m,n)=>km(m,p)-km(n,p))[0];
+      const slots = [];
+      for(let i=0;i<=xs.length;i++){
+        const l = xs[i-1], r = xs[i];
+        if(coord(l) && coord(r)) slots.push({l,r,c:Math.max(0,km(l,p)+km(p,r)-km(l,r))});
+        else if((!l && coord(r)) || (!r && coord(l))) slots.push({l,r,c:km(l||r,p)});
+      }
+      const slot = slots.sort((l,r)=>l.c-r.c)[0];
+      return {p,a,d:km(a,p),slot,score:km(a,p)+(slot?.c||0)*.45};
+    })
+    .filter(x=>x.d<=4)
+    .sort((a,b)=>a.score-b.score)
+    .slice(0,3);
+}
+
+function drawRecs(){
+  const out = $('recs'), xs = stops(active), n = xs.filter(coord).length;
+  const rs = recs(xs, DAYS.flatMap(stops));
+  out.replaceChildren();
+  $('recday').value = active;
+  $('why').textContent = !xs.length ? '先在這天加入一個地點。'
+    : !n ? '先在地點詳情補上座標。'
+    : !rs.length ? '4 公里直線範圍內暫無未安排的內建景點。'
+    : '從內建景點按距離與順序推薦；未核對開放時間或交通。';
+  for(const {p,a,d,slot} of rs){
+    const day = active, r = el('div','block '+p.category);
+    r.append(el('div','title',p.name), el('div','small','離 '+title(a)+' 約 '+d.toFixed(1)+' km'));
+    if(slot) r.append(el('div','small','建議：'+(slot.l&&slot.r ? title(slot.l)+' 與 '+title(slot.r)+' 之間'
+      : slot.l ? title(slot.l)+' 之後' : title(slot.r)+' 之前')));
+    r.append(btn('加入 '+date(day),()=>{
+      const l = list(day);
+      const i = slot?.r ? l.indexOf(slot.r.id) : slot?.l ? l.indexOf(slot.l.id)+1 : undefined;
+      add(p, day, i>=0?i:undefined);
+    },'solid'));
+    out.append(r);
+  }
+}
+function selectDay(d){
+  active = d;
+  if(mode==='map') $('mapday').value = d;
+  render();
+}
+
+/* ── 地點詳情 ─────────────────────────────────────────── */
+function openDetail(b){
+  selected = b;
+  draft = [...(b.photos||[])];
+  $('dtag').textContent = CATS[b.category];
+  $('dname').textContent = b.name;
+  $('dmeta').replaceChildren(el('span','',[b.info,b.address,b.who==='Both'?'兩人':b.who].filter(Boolean).join(' · ')));
+  if(b.url) $('dmeta').append(' · ', link('Naver Map ↗', b.url));
+  $('categoryRow').hidden = b.fixed || b.id==='home';
+  $('coordRow').hidden = !!b.fixed;
+  field(df,'category').value = b.category;
+  field(df,'title').value = b.blockTitle || '';
+  field(df,'note').value = b.note || '';
+  field(df,'coord').value = coord(b) ? b.lat+', '+b.lng : '';
+  $('dstatus').textContent = '';
+  $('images').value = '';
+  drawPhotos();
+  $('detail').showModal();
+}
+function drawPhotos(){
+  const out = $('photos');
+  out.replaceChildren();
+  draft.forEach((v,i)=>{
+    const a = el('div','photo'), im = el('img');
+    im.src = v; im.alt = '行程相片 '+(i+1);
+    a.append(im, btn('移除',()=>{ draft.splice(i,1); drawPhotos() }));
+    out.append(a);
+  });
+}
+async function compress(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size>15000000)
+    throw Error('請選擇 15 MB 以下的 JPEG、PNG 或 WebP。');
+  const u = URL.createObjectURL(file);
+  try{
+    const im = new Image();
+    im.src = u;
+    await im.decode();
+    const c = el('canvas');
+    const s = Math.min(1, MAX_EDGE/Math.max(im.width,im.height));
+    c.width = Math.max(1,Math.round(im.width*s));
+    c.height = Math.max(1,Math.round(im.height*s));
+    const g = c.getContext('2d');
+    g.fillStyle = 'white';
+    g.fillRect(0,0,c.width,c.height);
+    g.drawImage(im,0,0,c.width,c.height);
+    let fallback = '';
+    for(const q of [.72,.6,.5,.4,.3,.22]){
+      const v = c.toDataURL('image/jpeg',q);
+      if(v.length <= PHOTO_TARGET) return v;
+      if(!fallback && imgOK(v)) fallback = v;
+    }
+    if(fallback) return fallback;
+    throw Error('此相片壓縮後仍太大。');
+  }finally{ URL.revokeObjectURL(u) }
+}
+
+$('images').onchange = async e => {
+  if(uploading) return;
+  const files = [...e.target.files];
+  e.target.value = '';
+  const limit = 5-draft.length;
+  uploading = true;
+  $('saveDetail').disabled = true;
+  $('images').disabled = true;
+  const who = selected;
+  const errors = files.length>limit ? ['每張卡最多五張相片。'] : [];
+  try{
+    for(const f of files.slice(0,limit)){
+      try{
+        const v = await compress(f);
+        if(selected!==who || !$('detail').open) break;
+        draft.push(v);
+      }catch(err){ errors.push(err.message) }
+    }
+    if(selected===who && $('detail').open){
+      $('dstatus').textContent = errors.join(' ');
+      drawPhotos();
+    }
+  }finally{
+    uploading = false;
+    $('images').disabled = false;
+    $('saveDetail').disabled = false;
+  }
+};
+
+$('close').onclick = () => $('detail').close();
+$('detail').onclose = () => { selected = null; draft = [] };
+
+function commit(id, patch){
+  const b = S.blocks[id];
+  if(!b) return false;
+  const snap = {...b};
+  Object.assign(b, patch);
+  if(save()) return true;
+  for(const k of Object.keys(b)) if(!(k in snap)) delete b[k];
+  Object.assign(b, snap);
+  render();
+  return false;
+}
+
+df.onsubmit = e => {
+  e.preventDefault();
+  if(!selected || uploading) return;
+  const b = selected;
+  const t = field(df,'coord').value.trim();
+  const p = parseCoordText(t);
+  if(!b.fixed && t && !p){ $('dstatus').textContent = '請檢查座標格式：緯度, 經度。'; return }
+  const patch = {
+    blockTitle: field(df,'title').value.trim().slice(0,100),
+    note: field(df,'note').value,
+    photos: [...draft]
+  };
+  if(!b.fixed){
+    if(b.id!=='home') patch.category = field(df,'category').value;
+    if(p) Object.assign(patch,p);
+  }
+  if(commit(b.id,patch)) $('detail').close();
+  else $('dstatus').textContent = '未能儲存。請減少圖片或匯出其他行程後騰出瀏覽器空間。';
+};
+
+/* ── 地圖 ─────────────────────────────────────────────── */
+const center = [37.5665,126.978];
+function fit(){
+  if(!map) return;
+  map.invalidateSize();
+  if(extent.length>1) map.fitBounds(extent,{padding:[34,34],maxZoom:15});
+  else map.setView(extent[0]||center, extent.length?15:12);
+}
+function drawMap(){
+  const d = $('mapday').value, side = $('stops');
+  side.replaceChildren();
+  extent = [];
+  const offline = !window.L;
+  $('map').hidden = offline;
+  $('map').parentElement.style.gridTemplateColumns = offline ? '1fr' : '';
+  if(offline) side.append(el('p','small','底圖元件未能載入；仍可開啟地點詳情和路線。'));
+
+  if(!offline && !map){
+    map = L.map('map',{scrollWheelZoom:false}).setView(center,12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      maxZoom:19,
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  if(layer) layer.clearLayers();
+
+  function pin(b,n){
+    const row = el('div','block '+b.category);
+    row.append(btn(n+' · '+title(b),()=>openDetail(b),'title open'));
+    if(b.address) row.append(el('div','small',b.address));
+    const c = coord(b);
+    if(!c) row.append(el('div','small','未有座標'));
+    else if(map){
+      const p = [c.lat,c.lng];
+      extent.push(p);
+      const icon = L.divIcon({className:'',html:`<span class="pin">${n}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
+      L.marker(p,{icon,title:title(b),alt:title(b)}).addTo(layer).on('click',()=>openDetail(b));
+    }
+    side.append(row);
+  }
+  function segment(a,b){
+    side.append(route(a,b,true));
+    if(d!=='all' && map && coord(a) && coord(b))
+      L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#8b4738',weight:2,dashArray:'5 8',interactive:false}).addTo(layer);
+  }
+
+  if(NOTE[d]) side.append(el('p','date-note',NOTE[d]));
+  if(S.includeHome) pin(S.home,'H');
+  for(const day of (d==='all' ? DAYS : [d])){
+    const xs = stops(day);
+    if(d==='all' && xs.length) side.append(el('div','k',label(day)));
+    let prev = S.includeHome ? S.home : null;
+    xs.forEach((b,i)=>{
+      if(prev) segment(prev,b);
+      pin(b,i+1);
+      prev = b;
+    });
+    if(xs.length && S.includeHome) segment(prev,S.home);
+    for(const id of list(day)){
+      const b = S.blocks[id];
+      if(b.fixed) side.append(btn(label(day)+' · '+title(b),()=>openDetail(b),'small open'));
+    }
+  }
+  if(map) requestAnimationFrame(()=>{ if(mode==='map') fit() });
+}
+
+function setMode(m){
+  mode = m;
+  $('board').hidden = m!=='board';
+  $('mapview').hidden = m!=='map';
+  $('boardbtn').setAttribute('aria-pressed',String(m==='board'));
+  $('mapbtn').setAttribute('aria-pressed',String(m==='map'));
+  if(m==='map') $('mapday').value = active;
+  render();
+}
+
+/* ── 地理編碼（OpenStreetMap Nominatim） ──────────────── */
+const dec = s => { try{ return decodeURIComponent(String(s).replace(/\+/g,' ')) }catch{ return String(s) } };
+
+const geoCache = (()=>{
+  try{ return JSON.parse(localStorage.getItem(GEOKEY)) || {} }catch{ return {} }
+})();
+function geoGet(k){
+  const v = geoCache[k];
+  return v && Date.now()-v.t < 30*864e5 ? v.v : null;
+}
+function geoSet(k,v){
+  geoCache[k] = {v,t:Date.now()};
+  const keys = Object.keys(geoCache);
+  if(keys.length>200) for(const x of keys.slice(0, keys.length-200)) delete geoCache[x];
+  try{ localStorage.setItem(GEOKEY, JSON.stringify(geoCache)) }catch{}
+}
+
+let chain = Promise.resolve(), lastCall = 0;
+function geoFetch(url){
+  const run = async () => {
+    const wait = MIN_GAP - (Date.now()-lastCall);
+    if(wait>0) await sleep(wait);
+    lastCall = Date.now();
+    const r = await fetch(url,{headers:{Accept:'application/json'}});
+    if(!r.ok) throw Error('HTTP '+r.status);
+    return r.json();
+  };
+  const p = chain.then(run,run);
+  chain = p.catch(()=>{});
+  return p;
+}
+
+function osmAddress(a){
+  if(!a) return '';
+  const road = [a.house_number,a.road].filter(Boolean).join(' ');
+  const parts = [road, a.quarter||a.suburb||a.neighbourhood, a.borough||a.city_district,
+    a.city||a.town||a.village||a.province].filter(Boolean);
+  return [...new Set(parts)].join(', ');
+}
+function osmCat(r){
+  const c = r.category, t = r.type;
+  if(c==='amenity' && ['restaurant','cafe','fast_food','bar','pub','food_court','ice_cream','biergarten','canteen'].includes(t)) return 'meal';
+  if(c==='shop' && ['bakery','confectionery','deli','butcher','greengrocer','coffee'].includes(t)) return 'meal';
+  if(c==='shop' || (c==='amenity' && t==='marketplace')) return 'shopping';
+  if(['tourism','historic','leisure'].includes(c)) return 'sightseeing';
+  if(c==='amenity' && ['place_of_worship','theatre','arts_centre','museum','library'].includes(t)) return 'sightseeing';
+  return 'other';
+}
+
+const SEOUL = {lat:37.5665,lng:126.9780};
+const VIEWBOX = '126.55,37.78,127.35,37.30';   // 首爾都會區 left,top,right,bottom
+// 搜「景福宮」不該先給地鐵站、「廣藏市場」不該先給市場裡的餐廳：
+// 先看名字像不像，再看地點類型，最後才看距離。
+const PEN = {railway:3, highway:3, public_transport:3, junction:3, aeroway:3,
+  waterway:2, natural:2, landuse:1, boundary:1, building:1};
+const norm = s => String(s||'').toLowerCase().replace(/[\s()（）·・'',.\-]/g,'');
+function nameScore(q,n){
+  const a = norm(q), b = norm(n);
+  if(!a) return 2;
+  if(a===b) return 0;
+  return (b.includes(a) || a.includes(b)) ? 1 : 2;
+}
+const ALIAS = {
+  '明洞':'명동','弘大':'홍대','新村':'신촌','梨泰院':'이태원','江南':'강남','汝矣島':'여의도',
+  '聖水洞':'성수동','三清洞':'삼청동','北村':'북촌','仁寺洞':'인사동','益善洞':'익선동',
+  '東大門':'동대문','南大門':'남대문','延世大學':'연세대학교','延世大學校':'연세대학교',
+  '梨花女子大學':'이화여자대학교','首爾站':'서울역','仁川機場':'인천국제공항',
+  '景福宮':'경복궁','昌德宮':'창덕궁','德壽宮':'덕수궁','廣藏市場':'광장시장',
+  '明洞聖堂':'명동성당','南山塔':'남산서울타워','北岳山':'북악산'
+};
+
+/* 中文地名在 OSM 的韓國資料裡多半沒有中文標籤，直接搜會查不到，
+   甚至匹配到錯誤地點。所以先翻成韓文再查；翻譯服務失敗時退回原文。 */
+async function toKorean(q){
+  const a = ALIAS[String(q).trim()];
+  if(a) return a;
+  if(!/[\u3400-\u9fff]/.test(q)) return '';
+  const key = 'k:'+q, hit = geoGet(key);
+  if(hit) return hit;
+  try{
+    const u = new URL('https://api.mymemory.translated.net/get');
+    u.searchParams.set('q',q);
+    u.searchParams.set('langpair','zh-TW|ko');
+    const r = await fetch(u.toString());
+    if(!r.ok) throw 0;
+    const t = String((await r.json())?.responseData?.translatedText||'').trim();
+    if(!/[\uac00-\ud7af]/.test(t)) throw 0;
+    geoSet(key,t);
+    return t;
+  }catch{ return '' }
+}
+
+async function geoQuery(q, bounded){
+  const key = (bounded?'b:':'w:')+q.toLowerCase();
+  const hit = geoGet(key);
+  if(hit) return hit;
+  const u = new URL(NOMINATIM);
+  u.searchParams.set('q', q);
+  u.searchParams.set('format','jsonv2');
+  u.searchParams.set('addressdetails','1');
+  u.searchParams.set('accept-language','ko,en');
+  u.searchParams.set('countrycodes','kr');
+  u.searchParams.set('viewbox',VIEWBOX);
+  u.searchParams.set('limit','6');
+  if(bounded) u.searchParams.set('bounded','1');
+  const rows = await geoFetch(u.toString());
+  const out = (Array.isArray(rows)?rows:[]).map(r=>({
+    name: r.name || String(r.display_name||'').split(',')[0],
+    address: osmAddress(r.address) || String(r.display_name||''),
+    lat: +r.lat, lng: +r.lon,
+    category: osmCat(r),
+    pen: PEN[r.category] ?? 0,
+    kind: r.type
+  })).filter(r=>Number.isFinite(r.lat) && Number.isFinite(r.lng));
+  geoSet(key,out);
+  return out;
+}
+
+// 先限制在首爾都會區；範圍內查不到才放寬到全韓國，並標示距離。
+async function geocode(q){
+  let rows = await geoQuery(q,true);
+  if(!rows.length) rows = await geoQuery(q,false);
+  return rows.map(r=>({...r, km: km(SEOUL,r)}));
+}
+function combine(a,b){
+  const out = [...a];
+  for(const r of b) if(!out.some(x=>km(x,r)<0.08)) out.push(r);
+  return out;
+}
+function rank(rows,q){
+  const cmp = (a,b) => (a.nm-b.nm) || ((a.pen??0)-(b.pen??0)) || (a.km-b.km);
+  for(const r of rows) r.nm = nameScore(q, r.name);
+  const near = rows.filter(r=>r.km<=40).sort(cmp);
+  const far  = rows.filter(r=>r.km> 40).sort(cmp);
+  return (near.length ? near : far).slice(0,5);
+}
+async function geocodeSmart(q){
+  const ko = await toKorean(q);
+  let rows;
+  if(ko){
+    rows = await geocode(ko);
+    if(!rows.some(r=>r.km<=40)) rows = combine(rows, await geocode(q));
+  }else{
+    rows = await geocode(q);
+  }
+  return rank(rows, ko || q);
+}
+
+/* ── 連結解析 ─────────────────────────────────────────── */
+function naverLink(u){
+  const out = {url:u.href, name:'', lat:null, lng:null, placeId:'', hint:''};
+  const p = u.pathname;
+  const pid = p.match(/\/(?:entry\/)?place\/(\d+)/)
+    || p.match(/\/(?:restaurant|cafe|hotel|hairshop|hospital|accommodation)\/(\d+)/);
+  if(pid) out.placeId = pid[1];
+  const sn = p.match(/\/search\/([^/]+)/);
+  if(sn) out.name = dec(sn[1]);
+  const q = u.searchParams;
+  if(!out.name){
+    const n = q.get('name') || q.get('query') || q.get('q') || q.get('title');
+    if(n) out.name = dec(n);
+  }
+  const lat = Number(q.get('lat')), lng = Number(q.get('lng'));
+  if(q.get('lat')!==null && q.get('lng')!==null && Number.isFinite(lat) && Number.isFinite(lng)
+     && Math.abs(lat)<=90 && Math.abs(lng)<=180){
+    out.lat = lat; out.lng = lng;
+  }else{
+    const c = q.get('c');                       // Naver: c=經度,緯度
+    if(c){
+      const [x,y] = c.split(',').map(Number);
+      if(Number.isFinite(x) && Number.isFinite(y) && Math.abs(y)<=90 && Math.abs(x)<=180){
+        out.lng = x; out.lat = y;
+      }
+    }
+  }
+  if(/\/(restaurant|cafe)\//.test(p)) out.hint = 'meal';
+  return out;
+}
+
+function googleLink(u){
+  const out = {url:u.href, name:'', lat:null, lng:null};
+  const h = u.href;
+  const pm = u.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/);
+  if(pm) out.name = dec(pm[1]);
+  const d = h.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/);   // 地點本身座標，最準
+  const at = h.match(/@(-?[\d.]+),(-?[\d.]+)/);      // 地圖中心
+  if(d){ out.lat=+d[1]; out.lng=+d[2] }
+  else if(at){ out.lat=+at[1]; out.lng=+at[2] }
+  else{
+    const q = u.searchParams.get('q') || u.searchParams.get('query') || '';
+    if(/^-?[\d.]+\s*,\s*-?[\d.]+$/.test(q)){
+      const [a,b] = q.split(',').map(Number);
+      out.lat = a; out.lng = b;
+    }else if(q && !out.name) out.name = dec(q);
+  }
+  if(!(Math.abs(out.lat)<=90) || !(Math.abs(out.lng)<=180)){ out.lat=null; out.lng=null }
+  return out;
+}
+
+const nearest = (rows,p) => rows.length ? rows.reduce((m,r)=>km(r,p)<km(m,p)?r:m) : null;
+
+async function resolveInput(raw){
+  const t = String(raw||'').trim();
+  if(!t) return {error:'請輸入地點名稱或貼上連結。'};
+
+  const um = t.match(/https?:\/\/[^\s]+/i);
+  if(!um){                                   // 純文字：當地名去查
+    const rows = await geocodeSmart(t);
+    if(!rows.length) return {error:'找不到「'+t+'」。小店或新開的店建議直接貼 Google Maps／Naver Map 連結（連結本身帶座標）。'};
+    return {rows, query:t};
+  }
+
+  const link = um[0];
+  const extra = t.replace(link,' ').replace(/\s+/g,' ').trim();   // 同一格內另外打的地名
+  if(!safe(link)) return {error:'只支援 Naver Map 和 Google Maps 的 https 連結。'};
+
+  let u;
+  try{ u = new URL(link) }catch{ return {error:'連結格式不正確。'} }
+
+  if(SHORT_HOSTS.includes(u.hostname)){
+    if(SHORT_LINK_ENDPOINT){
+      try{
+        const r = await fetch(SHORT_LINK_ENDPOINT+'?u='+encodeURIComponent(u.href));
+        const j = await r.json();
+        if(r.ok && j.url) u = new URL(j.url);
+      }catch{ /* 展開失敗就退回「地名＋連結」 */ }
+    }
+    if(SHORT_HOSTS.includes(u.hostname)){
+      if(extra){                             // 「廣藏市場 https://naver.me/xx」
+        const rows = await geocodeSmart(extra);
+        if(rows.length) return {rows, query:extra, url:safe(link)};
+      }
+      return {error:'短連結（naver.me／goo.gl）在瀏覽器內無法展開。可以在同一格連地名一起貼（例如「廣藏市場 https://naver.me/xx」），或改貼完整網址。'};
+    }
+  }
+
+  const info = /naver/.test(u.hostname) ? naverLink(u) : googleLink(u);
+  const search = info.name || extra;
+  let rows = [];
+  if(search){
+    try{ rows = await geocodeSmart(search) }catch{ rows = [] }
+  }
+
+  if(info.lat!==null && info.lng!==null){
+    const best = nearest(rows,{lat:info.lat,lng:info.lng});
+    if(!search && !best)
+      return {error:'這個連結只有地點編號，讀不到名稱。座標已填入，請在「手動修改名稱」打上地點名稱（例如：廣藏市場）。',
+              fill:{lat:info.lat,lng:info.lng}};
+    const row = {
+      name: best ? best.name : search,       // 用圖資的正式名稱，你的說法會變成自訂標題
+      address: best ? best.address : '',
+      lat: info.lat, lng: info.lng,
+      category: info.hint || best?.category || infer(search),
+      pen: 0, kind: 'link',
+      km: km(SEOUL,{lat:info.lat,lng:info.lng})
+    };
+    return {rows:[row, ...rows.filter(r=>r!==best)], query:search, url:u.href, exact:true};
+  }
+  if(rows.length) return {rows, query:search, url:u.href, hinted:info.hint};
+  if(info.placeId)
+    return {error:'這個連結只有地點編號（'+info.placeId+'），讀不到名稱。請在同一格連地名一起貼（例如「廣藏市場 <連結>」）。'};
+  return {error:'讀不到地點資料。請直接輸入地點名稱試試。'};
+}
+
+/* ── 加入地點的介面 ───────────────────────────────────── */
+let queryTimer, querySeq = 0, picked = null;
+
+function resetPick(){
+  picked = null;
+  for(const n of ['name','address','coord','url']) field(form,n).value = '';
+  $('cands').replaceChildren();
+}
+function fillForm(r, url, query){
+  picked = r;
+  field(form,'name').value = r.name || '';
+  field(form,'address').value = r.address || '';
+  field(form,'coord').value = (Number.isFinite(r.lat) && Number.isFinite(r.lng))
+    ? Number(r.lat).toFixed(5)+', '+Number(r.lng).toFixed(5) : '';
+  field(form,'url').value = url || '';
+  const cat = r.category && r.category!=='other' ? r.category : infer(r.name);
+  field(form,'category').value = cat;
+  const bt = field(form,'blockTitle');
+  if(!bt.value && query && query!==r.name && !/^https?:/i.test(query)) bt.value = query.slice(0,100);
+  [...$('cands').children].forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.i===r.idx)));
+}
+
+function drawCands(rows, url, query){
+  const out = $('cands');
+  out.replaceChildren();
+  rows.slice(0,5).forEach((r,i)=>{
+    r.idx = String(i);
+    const b = btn('',()=>fillForm(r,url,query),'cand');
+    b.dataset.i = r.idx;
+    const meta = [r.address, Number.isFinite(r.km) ? '距首爾 '+r.km.toFixed(1)+' km' : '']
+      .filter(Boolean).join(' · ');
+    b.append(el('div','n',r.name), el('div','small',meta));
+    if(Number.isFinite(r.km) && r.km>40)
+      b.append(el('div','small error','⚠ 離首爾很遠，可能不是你要的地點'));
+    out.append(b);
+  });
+}
+
+async function lookup(raw){
+  const id = ++querySeq;
+  const m = String(raw).match(/https?:\/\/[^\s]+/i);
+  const rawUrl = (m && safe(m[0])) || '';
+  say({msg:'正在查詢…'});
+  $('cands').replaceChildren();
+  let res;
+  try{ res = await resolveInput(raw) }
+  catch(e){ if(id===querySeq) say({err:'查詢失敗（'+(e.message||'網絡問題')+'），請再試一次。'}); return }
+  if(id!==querySeq) return;
+  if(res.error){
+    if(res.fill){                       // 只知道座標：先填入，請用戶補名稱
+      field(form,'coord').value = Number(res.fill.lat).toFixed(5)+', '+Number(res.fill.lng).toFixed(5);
+      const d = form.querySelector('details.manual');
+      if(d) d.open = true;
+    }
+    say({err:res.error}); return;
+  }
+  if(!res.rows || !res.rows.length){ say({err:'找不到地點，請換個名稱或手動填座標。'}); return }
+  const url = res.url || rawUrl;
+  drawCands(res.rows, url, res.query);
+  const top = res.rows[0];
+  fillForm(top, url, res.query);
+  if(Number.isFinite(top.km) && top.km>40){
+    say({err:'找到的地點離首爾約 '+top.km.toFixed(0)+' 公里，可能不是你要的。換個說法，或直接貼地圖連結。'});
+    return;
+  }
+  const n = res.rows.length;
+  say({msg:(res.exact ? '已用連結內的座標定位' : '找到 '+n+' 個地點')
+    + (n>1?'，按上面其他項目可切換。':'。')+'確認後按「加入 Block 庫」。'});
+}
+
+field(form,'q').addEventListener('input', ()=>{
+  clearTimeout(queryTimer);
+  resetPick();
+  const v = field(form,'q').value.trim();
+  if(!v){ say({msg:'輸入地名（中英韓皆可）會自動找出座標，也可貼上地點分享連結。'}); return }
+  say({msg:'…'});
+  queryTimer = setTimeout(()=>lookup(v), 700);
+});
+
+form.onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(form);
+  const name = text(f.get('name')).trim();
+  const coordText = text(f.get('coord')).trim();
+  const p = parseCoordText(coordText);
+  if(!name){ say({err:'請先選擇上面的搜尋結果，或在「手動修改」內輸入地點名稱。'}); return }
+  if(coordText && !p){ say({err:'座標格式：緯度, 經度（例如 37.5796, 126.9770）。'}); return }
+  const cat = text(f.get('category')) || 'other';
+  add({
+    name,
+    url: safe(f.get('url')),
+    address: text(f.get('address')).trim(),
+    blockTitle: text(f.get('blockTitle')).trim().slice(0,100),
+    mins: Math.max(0, Number(f.get('mins'))||0),
+    who: text(f.get('who')) || 'Both',
+    category: cat==='other' ? infer(name) : cat,
+    ...(p||{})
+  });
+  form.reset();
+  field(form,'category').value = 'other';
+  field(form,'mins').value = 60;
+  resetPick();
+  say({msg:'已加入 Block 庫。'});
+  field(form,'q').focus();
+};
+
+/* ── 匯出／匯入 ───────────────────────────────────────── */
+$('export').onclick = () => {
+  const a = el('a');
+  a.download = 'seoul-trip.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  try{
+    if(f.size>8000000) throw Error();
+    const o = JSON.parse(await f.text());
+    if(!o || !o.blocks || !o.days || !Array.isArray(o.lib)) throw Error();
+    if(confirm('以這份 JSON 取代目前行程？')){
+      const old = S;
+      S = normal(o);
+      if(!save()){ S = old; render() }
+    }
+  }catch{ alert('無法讀取行程 JSON，或檔案過大。') }
+  finally{ e.target.value = '' }
+};
+
+/* ── 啟動 ─────────────────────────────────────────────── */
+for(const f of [form,df]) for(const k of editable) field(f,'category').add(new Option(CATS[k],k));
+field(form,'category').value = 'other';
+
+$('mapday').append(new Option('全部日期','all'), ...DAYS.map(d=>new Option(label(d),d)));
+$('recday').append(...DAYS.map(d=>new Option(label(d),d)));
+$('mapday').onchange = () => { if($('mapday').value!=='all') active = $('mapday').value; render() };
+$('recday').onchange = e => selectDay(e.target.value);
+$('fit').onclick = fit;
+$('boardbtn').onclick = () => setMode('board');
+$('mapbtn').onclick = () => setMode('map');
+$('include').onchange = e => { S.includeHome = e.target.checked; save() };
+
+render();
+</script>
+</body>
+</html>
