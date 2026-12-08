@@ -64,6 +64,7 @@ form select{width:100%}
 .actions{font-size:11px;gap:3px}
 .actions button,.actions select{padding:1px 5px}
 a{color:#8b4738}
+.block .linkrow{margin-top:-1px}
 .recgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mapbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,215px);gap:11px}
 #map{height:clamp(315px,58vh,610px);border-radius:11px;background:#eae5da;isolation:isolate}
@@ -99,8 +100,8 @@ dialog::backdrop{background:#302a2577}
     <section class="panel">
       <h2>Add a place</h2>
       <form id="add" autocomplete="off">
-        <label>地點名稱或連結
-          <input name="q" placeholder="貼 Naver／Google Maps 連結，或直接打地名" maxlength="600">
+        <label>地點名稱、分享文字或連結
+          <textarea name="q" rows="2" maxlength="600" placeholder="直接打地名，或整段貼上 Naver／Google Maps 的分享文字（店名＋地址＋連結）"></textarea>
         </label>
         <p id="lookup" class="small" role="status">輸入地名（中英韓皆可）會自動找出座標，也可貼上地點分享連結。</p>
         <div id="cands" class="cands"></div>
@@ -197,6 +198,7 @@ dialog::backdrop{background:#302a2577}
    網站仍可正常使用，只是遇到短連結會提示你貼完整網址。   */
 const SHORT_LINK_ENDPOINT = '';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const REVERSE = 'https://nominatim.openstreetmap.org/reverse';
 const MIN_GAP = 1100;          // OSM 禮貌間隔：每秒最多一次
 const MAX_EDGE = 900;          // 相片長邊上限
 const PHOTO_TARGET = 130000;   // 單張相片 data URI 目標大小
@@ -244,7 +246,14 @@ const date = d => d.slice(5).replace('-','/');
 const label = d => date(d)+'（'+WD[DAYS.indexOf(d)]+'）';
 const text = x => typeof x==='string' ? x : '';
 const title = b => b.blockTitle || b.name;
-const el = (tag,cl,txt) => { const n=document.createElement(tag); if(cl)n.className=cl; if(txt!==undefined)n.textContent=txt; return n };
+// 第三個參數可以是文字或節點；節點要 append（用 textContent 會被字串化成 href）
+const el = (tag,cl,txt) => {
+  const n = document.createElement(tag);
+  if(cl) n.className = cl;
+  if(typeof txt === 'string' || typeof txt === 'number') n.textContent = txt;
+  else if(txt) n.append(txt);
+  return n;
+};
 const btn = (txt,fn,cl) => { const b=el('button',cl,txt); b.type='button'; b.onclick=fn; return b };
 const link = (txt,url) => { const a=el('a','',txt); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -427,6 +436,7 @@ function card(b,d){
     b.photos?.length ? b.photos.length+' 張相片' : ''
   ].filter(Boolean).join(' · ');
   if(meta) box.append(el('div','small',meta));
+  if(b.url) box.append(el('div','small linkrow',link('Naver Map ↗', b.url)));
   if(movable){
     const m = el('details','small'), bar = el('div','bar actions'), sel = el('select');
     sel.setAttribute('aria-label','移動 '+title(b));
@@ -769,15 +779,21 @@ function geoSet(k,v){
 
 let chain = Promise.resolve(), lastCall = 0;
 function geoFetch(url){
-  const run = async () => {
+  // 429／5xx 多半是免費額度或瞬時繁忙，等一會重試一次，不要靜靜吞掉
+  const run = async (attempt=0) => {
     const wait = MIN_GAP - (Date.now()-lastCall);
     if(wait>0) await sleep(wait);
     lastCall = Date.now();
     const r = await fetch(url,{headers:{Accept:'application/json'}});
+    if((r.status===429 || r.status>=500) && attempt<1){
+      await sleep(1800);
+      return run(attempt+1);
+    }
+    if(r.status===429) throw Error('RATE');
     if(!r.ok) throw Error('HTTP '+r.status);
     return r.json();
   };
-  const p = chain.then(run,run);
+  const p = chain.then(()=>run(),()=>run());
   chain = p.catch(()=>{});
   return p;
 }
@@ -874,6 +890,28 @@ async function geocode(q){
   if(!rows.length) rows = await geoQuery(q,false);
   return rows.map(r=>({...r, km: km(SEOUL,r)}));
 }
+
+// 已知座標時反查地址（貼長網址、只有 pinId 的情況特別有用）
+async function revGeo(lat,lng){
+  const key = 'r:'+Number(lat).toFixed(4)+','+Number(lng).toFixed(4);
+  const hit = geoGet(key);
+  if(hit) return hit;
+  const u = new URL(REVERSE);
+  u.searchParams.set('lat',lat);
+  u.searchParams.set('lon',lng);
+  u.searchParams.set('format','jsonv2');
+  u.searchParams.set('accept-language','ko,en');
+  u.searchParams.set('addressdetails','1');
+  u.searchParams.set('zoom','18');
+  let r;
+  try{ r = await geoFetch(u.toString()) }catch{ return null }
+  const out = r ? {
+    name: String(r.name||''),
+    address: osmAddress(r.address) || String(r.display_name||'')
+  } : null;
+  geoSet(key,out);
+  return out;
+}
 function combine(a,b){
   const out = [...a];
   for(const r of b) if(!out.some(x=>km(x,r)<0.08)) out.push(r);
@@ -882,8 +920,10 @@ function combine(a,b){
 function rank(rows,q){
   const cmp = (a,b) => (a.nm-b.nm) || ((a.pen??0)-(b.pen??0)) || (a.km-b.km);
   for(const r of rows) r.nm = nameScore(q, r.name);
-  const near = rows.filter(r=>r.km<=40).sort(cmp);
-  const far  = rows.filter(r=>r.km> 40).sort(cmp);
+  // 名字對不上又遠在天邊的，多半是同名誤中（例如韓文翻譯撞到別的教會），寧可當作查不到
+  const useful = rows.filter(r=>r.nm<2 || r.km<=12);
+  const near = useful.filter(r=>r.km<=40).sort(cmp);
+  const far  = useful.filter(r=>r.km> 40).sort(cmp);
   return (near.length ? near : far).slice(0,5);
 }
 async function geocodeSmart(q){
@@ -951,19 +991,96 @@ function googleLink(u){
 
 const nearest = (rows,p) => rows.length ? rows.reduce((m,r)=>km(r,p)<km(m,p)?r:m) : null;
 
+/* 分享文字（Naver／Google「分享 → 複製」）長這樣：
+     [NAVER 地图]
+     花蟹世界
+     首尔特别市 麻浦区 西桥洞 331-13
+     https://naver.me/xxxx
+   短連結在瀏覽器內展不開，但店名＋地址本身就能查。        */
+const ADDR_WORD = /(特别市|特別市|直轄市|市|道|区|區|洞|路|街|號|号|동|구|로|길|번지)/;
+const TAG_LINE = /^(?:naver|google|kakao|naver\s*map|google\s*maps?|地图|地圖|导航|導航|map)$/i;
+
+function parsePaste(raw){
+  const t = String(raw||'');
+  const m = t.match(/https?:\/\/[^\s<>"']+/i);
+  const url = m ? m[0].replace(/[.,;:]+$/,'') : '';
+  const rest = (url ? t.replace(url,' ') : t)
+    .replace(/[\[【（(][^\]】）)]*[\]】）)]/g,' ');          // 去掉 [NAVER 地图] 這類標籤
+  const lines = rest.split(/[\n\r]+/)
+    .map(s=>s.replace(/\s+/g,' ').trim())
+    .filter(l => l && !TAG_LINE.test(l) && l!==url);
+  const address = lines.find(l => ADDR_WORD.test(l) && /\d/.test(l)) || '';
+  const name = lines.find(l => l!==address && !ADDR_WORD.test(l))
+            || lines.find(l => l!==address) || '';
+  return {url, name, address, lines};
+}
+
+// 先試店名（會自動翻韓文），再退到地址；地址命中的位置標成 approx。
+async function geocodePaste(p){
+  const out = [];
+  let rate = false;
+  const koName = p.name ? await toKorean(p.name) : '';
+  if(p.name){
+    try{ out.push(...await geocodeSmart(p.name)) }
+    catch(e){ if(e.message==='RATE') rate = true }        // 查不到就靠地址
+  }
+  if(p.address){
+    try{
+      const koAddr = await toKorean(p.address);
+      if(koAddr){
+        const rows = (await geocode(koAddr)).filter(r=>r.km<=40);
+        for(const r of rows.slice(0,2))
+          out.push({...r, name:koName || r.name, address:p.address, approx:true});
+      }
+    }catch(e){ if(e.message==='RATE') rate = true }
+  }
+  const seen = new Set();
+  const rows = out.filter(r=>{
+    if(!Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return false;
+    const k = r.lat.toFixed(4)+','+r.lng.toFixed(4);
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  if(!rows.length && rate) throw Error('RATE');
+
+  // 有地址就信地址：名字查到的結果離地址太遠多半是同名誤中（例如翻譯後撞到別的教會）
+  const fixed = rows.filter(r=>r.approx), loose = rows.filter(r=>!r.approx);
+  if(fixed.length){
+    const anchor = fixed[0];
+    const near = loose.filter(r=>km(r,anchor)<=1.5)
+      .sort((a,b)=>km(a,anchor)-km(b,anchor));
+    return [...fixed, ...near].slice(0,5);
+  }
+  return rows.slice(0,5);
+}
+
+const RATE_MSG = '地圖查詢服務繁忙（免費地理編碼有頻率限制），等幾秒再按一次就好。';
+async function pasteRows(p){
+  try{ return await geocodePaste(p) }
+  catch(e){ if(e.message==='RATE') return null; throw e }
+}
+
 async function resolveInput(raw){
   const t = String(raw||'').trim();
   if(!t) return {error:'請輸入地點名稱或貼上連結。'};
 
   const um = t.match(/https?:\/\/[^\s]+/i);
-  if(!um){                                   // 純文字：當地名去查
-    const rows = await geocodeSmart(t);
-    if(!rows.length) return {error:'找不到「'+t+'」。小店或新開的店建議直接貼 Google Maps／Naver Map 連結（連結本身帶座標）。'};
-    return {rows, query:t};
+  if(!um){                                   // 純文字（可能是整段分享文字）
+    const p = parsePaste(t);
+    const rows = await pasteRows(p);
+    if(rows === null) return {error:RATE_MSG};
+    if(!rows.length){
+      const what = p.name || p.address || t;
+      return {error:'找不到「'+what+'」。小店或新開的店建議貼 Naver／Google Maps 的分享文字（店名＋地址），或完整網址。'};
+    }
+    return {rows, query:p.name || p.address};
   }
 
   const link = um[0];
-  const extra = t.replace(link,' ').replace(/\s+/g,' ').trim();   // 同一格內另外打的地名
+  const paste = parsePaste(t);                 // 同一格內的店名／地址（分享文字）
+  const extra = paste.address
+    ? [paste.name, paste.address].filter(Boolean).join(' ')   // 店名＋地址一起查
+    : (paste.name || t.replace(link,' ').replace(/\s+/g,' ').trim());
   if(!safe(link)) return {error:'只支援 Naver Map 和 Google Maps 的 https 連結。'};
 
   let u;
@@ -975,38 +1092,51 @@ async function resolveInput(raw){
         const r = await fetch(SHORT_LINK_ENDPOINT+'?u='+encodeURIComponent(u.href));
         const j = await r.json();
         if(r.ok && j.url) u = new URL(j.url);
-      }catch{ /* 展開失敗就退回「地名＋連結」 */ }
+      }catch{ /* 展開失敗就用貼文裡的店名／地址 */ }
     }
     if(SHORT_HOSTS.includes(u.hostname)){
-      if(extra){                             // 「廣藏市場 https://naver.me/xx」
-        const rows = await geocodeSmart(extra);
-        if(rows.length) return {rows, query:extra, url:safe(link)};
-      }
-      return {error:'短連結（naver.me／goo.gl）在瀏覽器內無法展開。可以在同一格連地名一起貼（例如「廣藏市場 https://naver.me/xx」），或改貼完整網址。'};
+      // 短連結展不開：改用同一段分享文字裡的店名／地址定位
+      const rows = await pasteRows(paste);
+      if(rows === null) return {error:RATE_MSG};
+      if(rows.length) return {rows, query:paste.name || paste.address, url:safe(link), fromPaste:true};
+      return {error: paste.name || paste.address
+        ? '短連結無法在瀏覽器內展開，而「'+(paste.name||paste.address)+'」也查不到。請改貼完整網址（map.naver.com/...），或手動填座標。'
+        : '短連結（naver.me／goo.gl）在瀏覽器內無法展開。把 Naver 的分享文字整段貼上（店名＋地址）就能用地址定位，或改貼完整網址。'};
     }
   }
 
   const info = /naver/.test(u.hostname) ? naverLink(u) : googleLink(u);
-  const search = info.name || extra;
+  const search = info.name || paste.name || paste.address;
   let rows = [];
   if(search){
-    try{ rows = await geocodeSmart(search) }catch{ rows = [] }
+    rows = await pasteRows({...paste, name:info.name || paste.name});
+    if(rows === null) return {error:RATE_MSG};
   }
 
   if(info.lat!==null && info.lng!==null){
-    const best = nearest(rows,{lat:info.lat,lng:info.lng});
-    if(!search && !best)
+    // 連結自帶座標就以座標為準：查到的地點只要離太遠就不採用（避免同名誤中）
+    const at = {lat:info.lat,lng:info.lng};
+    const close = rows.filter(r=>km(r,at)<=2);
+    const best = nearest(close,at);
+    let address = best ? best.address : (paste.address || '');
+    if(!address){
+      const rev = await revGeo(info.lat, info.lng);
+      if(rev?.address) address = rev.address;
+    }
+    const label = best ? best.name
+      : (await toKorean(paste.name || info.name) || paste.name || info.name);
+    if(!label && !address)
       return {error:'這個連結只有地點編號，讀不到名稱。座標已填入，請在「手動修改名稱」打上地點名稱（例如：廣藏市場）。',
               fill:{lat:info.lat,lng:info.lng}};
     const row = {
-      name: best ? best.name : search,       // 用圖資的正式名稱，你的說法會變成自訂標題
-      address: best ? best.address : '',
+      name: label || address,               // 用圖資的正式名稱，你的說法會變成自訂標題
+      address,
       lat: info.lat, lng: info.lng,
-      category: info.hint || best?.category || infer(search),
+      category: info.hint || best?.category || infer(label||search||''),
       pen: 0, kind: 'link',
-      km: km(SEOUL,{lat:info.lat,lng:info.lng})
+      km: km(SEOUL,at)
     };
-    return {rows:[row, ...rows.filter(r=>r!==best)], query:search, url:u.href, exact:true};
+    return {rows:[row, ...close.filter(r=>r!==best)], query:search || label, url:u.href, exact:true};
   }
   if(rows.length) return {rows, query:search, url:u.href, hinted:info.hint};
   if(info.placeId)
@@ -1046,6 +1176,7 @@ function drawCands(rows, url, query){
     const meta = [r.address, Number.isFinite(r.km) ? '距首爾 '+r.km.toFixed(1)+' km' : '']
       .filter(Boolean).join(' · ');
     b.append(el('div','n',r.name), el('div','small',meta));
+    if(r.approx) b.append(el('div','small','地址位置（約略，詳細位置請點 Naver Map）'));
     if(Number.isFinite(r.km) && r.km>40)
       b.append(el('div','small error','⚠ 離首爾很遠，可能不是你要的地點'));
     out.append(b);
@@ -1079,6 +1210,10 @@ async function lookup(raw){
     say({err:'找到的地點離首爾約 '+top.km.toFixed(0)+' 公里，可能不是你要的。換個說法，或直接貼地圖連結。'});
     return;
   }
+  if(top.approx){
+    say({msg:'已用地址定位（約略，誤差可能一兩百米）。店門口請點卡片上的 Naver Map 連結；想精準就貼完整網址。'});
+    return;
+  }
   const n = res.rows.length;
   say({msg:(res.exact ? '已用連結內的座標定位' : '找到 '+n+' 個地點')
     + (n>1?'，按上面其他項目可切換。':'。')+'確認後按「加入 Block 庫」。'});
@@ -1088,9 +1223,19 @@ field(form,'q').addEventListener('input', ()=>{
   clearTimeout(queryTimer);
   resetPick();
   const v = field(form,'q').value.trim();
-  if(!v){ say({msg:'輸入地名（中英韓皆可）會自動找出座標，也可貼上地點分享連結。'}); return }
+  if(!v){ say({msg:'輸入地名（中英韓皆可）會自動找出座標，也可整段貼上分享文字。'}); return }
   say({msg:'…'});
   queryTimer = setTimeout(()=>lookup(v), 700);
+});
+
+// 多行欄位裡 Enter 預設是換行；沒有 Shift 時就當成「查詢／加入」
+field(form,'q').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    clearTimeout(queryTimer);
+    if(field(form,'name').value.trim()) form.requestSubmit();
+    else lookup(field(form,'q').value.trim());
+  }
 });
 
 form.onsubmit = e => {
