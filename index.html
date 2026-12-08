@@ -107,7 +107,7 @@ dialog::backdrop{background:#302a2577}
           <label>類型<select name="category"></select></label>
           <label>參加者<select name="who"><option value="Both">兩人</option><option>Ruth</option><option>Erica</option></select></label>
         </div>
-        <label>停留分鐘<input name="mins" type="number" min="0" step="15" value="60"></label>
+        <label>停留分鐘（選填）<input name="mins" type="number" min="0" step="15" placeholder="例如 90，可留空"></label>
         <label>自訂標題（選填）<input name="blockTitle" maxlength="100"></label>
         <details class="manual">
           <summary>手動修改名稱／地址／座標</summary>
@@ -171,6 +171,7 @@ dialog::backdrop{background:#302a2577}
     <label>自訂標題（選填）<input name="title" maxlength="100"></label>
     <label id="categoryRow">類型<br><select name="category"></select></label>
     <label id="coordRow">座標（選填）<input name="coord" placeholder="緯度, 經度"></label>
+    <label id="minsRow">停留分鐘（選填）<input name="mins" type="number" min="0" step="15" placeholder="留空即不顯示"></label>
     <label>備註<textarea name="note" rows="4"></textarea></label>
     <label>加入相片（JPEG、PNG、WebP；每張卡最多 5 張）<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple></label>
     <p id="dstatus" class="small" role="status"></p>
@@ -231,7 +232,7 @@ const PLACES = [
   ['東大門設計廣場 DDP',37.5670,127.0090],
   ['廣藏市場',37.5700,126.9997,'shopping']
 ].map(([name,lat,lng,category='sightseeing'])=>({
-  name,lat,lng,category,who:'Both',mins:60,
+  name,lat,lng,category,who:'Both',mins:null,
   url:'https://map.naver.com/p/search/'+encodeURIComponent(name)
 }));
 
@@ -312,7 +313,8 @@ function normal(raw){
         id, name:b.name,
         address:text(b.address),
         who:text(b.who)||'Both',
-        mins:Math.max(0,Number(b.mins)||0),
+        mins: Number.isFinite(Number(b.mins)) && b.mins!=='' && b.mins!==null
+          ? Math.max(0, Number(b.mins)) : null,
         category: editable.includes(b.category) ? b.category : infer(text(b.category)+' '+b.name),
         url:safe(b.url),
         ...extras(b), ...coord(b)
@@ -539,10 +541,12 @@ function openDetail(b){
   if(b.url) $('dmeta').append(' · ', link('Naver Map ↗', b.url));
   $('categoryRow').hidden = b.fixed || b.id==='home';
   $('coordRow').hidden = !!b.fixed;
+  $('minsRow').hidden = !!b.fixed;
   field(df,'category').value = b.category;
   field(df,'title').value = b.blockTitle || '';
   field(df,'note').value = b.note || '';
   field(df,'coord').value = coord(b) ? b.lat+', '+b.lng : '';
+  field(df,'mins').value = b.mins==null ? '' : b.mins;
   $('dstatus').textContent = '';
   $('images').value = '';
   drawPhotos();
@@ -636,6 +640,8 @@ df.onsubmit = e => {
   const t = field(df,'coord').value.trim();
   const p = parseCoordText(t);
   if(!b.fixed && t && !p){ $('dstatus').textContent = '請檢查座標格式：緯度, 經度。'; return }
+  const minsText = field(df,'mins').value.trim();
+  if(minsText && !Number.isFinite(Number(minsText))){ $('dstatus').textContent = '停留分鐘請填數字，或留空。'; return }
   const patch = {
     blockTitle: field(df,'title').value.trim().slice(0,100),
     note: field(df,'note').value,
@@ -643,6 +649,7 @@ df.onsubmit = e => {
   };
   if(!b.fixed){
     if(b.id!=='home') patch.category = field(df,'category').value;
+    patch.mins = minsText === '' ? null : Math.max(0, Number(minsText)||0);
     if(p) Object.assign(patch,p);
   }
   if(commit(b.id,patch)) $('detail').close();
@@ -1078,19 +1085,21 @@ form.onsubmit = e => {
   if(!name){ say({err:'請先選擇上面的搜尋結果，或在「手動修改」內輸入地點名稱。'}); return }
   if(coordText && !p){ say({err:'座標格式：緯度, 經度（例如 37.5796, 126.9770）。'}); return }
   const cat = text(f.get('category')) || 'other';
+  const minsRaw = text(f.get('mins')).trim();
+  if(minsRaw && !Number.isFinite(Number(minsRaw))){ say({err:'停留分鐘請填數字，或留空。'}); return }
   add({
     name,
     url: safe(f.get('url')),
     address: text(f.get('address')).trim(),
     blockTitle: text(f.get('blockTitle')).trim().slice(0,100),
-    mins: Math.max(0, Number(f.get('mins'))||0),
+    mins: minsRaw === '' ? null : Math.max(0, Number(minsRaw)||0),
     who: text(f.get('who')) || 'Both',
     category: cat==='other' ? infer(name) : cat,
     ...(p||{})
   });
   form.reset();
   field(form,'category').value = 'other';
-  field(form,'mins').value = 60;
+  field(form,'mins').value = '';
   resetPick();
   say({msg:'已加入 Block 庫。'});
   field(form,'q').focus();
