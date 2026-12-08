@@ -89,9 +89,8 @@ dialog::backdrop{background:#302a2577}
     <div class="small">17–23 DEC 2026 · Ruth &amp; Erica · Myeongdong</div>
   </div>
   <div class="bar">
-    <button id="export">匯出 JSON</button>
-    <button id="import">匯入 JSON</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="sync" class="solid">手機↔電腦同步</button>
+    <input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </header>
 
@@ -180,9 +179,38 @@ dialog::backdrop{background:#302a2577}
     <label>加入相片（JPEG、PNG、WebP；每張卡最多 5 張）<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple></label>
     <p id="dstatus" class="small" role="status"></p>
     <div id="photos" class="photos"></div>
-    <p class="small">相片會壓縮，和備註一起儲存在本機瀏覽器；匯出 JSON 可備份或分享。</p>
+    <p class="small">相片會壓縮，和備註一起存在<b>這台裝置</b>的瀏覽器裡。要跟另一台共用，按右上角「手機↔電腦同步」交換一次。</p>
     <button id="saveDetail" class="solid">儲存詳情</button>
   </form>
+</dialog>
+
+<dialog id="syncdlg">
+  <div class="bar spread">
+    <div><div class="k">Sync</div><h2>手機 ↔ 電腦</h2></div>
+    <button id="synclose" type="button">關閉</button>
+  </div>
+  <p class="small">這個網站把行程存在各自的瀏覽器裡，所以兩台裝置本來看不到對方的改動。用下面兩步交換一次就會合併：<b>只補上對方缺少的，不會蓋掉你已有的</b>。</p>
+
+  <h3 class="small" style="margin:14px 0 0">① 把這台的改動給對方</h3>
+  <div class="bar" style="margin:5px 0">
+    <button id="mkcode" class="solid">產生分享碼</button>
+    <button id="copycode" type="button" disabled>複製</button>
+    <button id="savecode" type="button" disabled>存成檔案</button>
+    <label class="small" style="display:inline-flex;align-items:center;gap:4px;margin:0">
+      <input id="nophoto" type="checkbox" style="width:auto;margin:0"> 不帶相片
+    </label>
+  </div>
+  <textarea id="codeout" rows="3" readonly placeholder="按「產生分享碼」"></textarea>
+  <p id="codemeta" class="small"></p>
+
+  <h3 class="small" style="margin:14px 0 0">② 把對方的拿到這台</h3>
+  <textarea id="codein" rows="3" placeholder="貼上對方給你的分享碼（S2. 開頭那一長串）"></textarea>
+  <div class="bar" style="margin:5px 0">
+    <button id="domerge" class="solid">合併</button>
+    <button id="pickfile" type="button">從檔案合併</button>
+    <button id="dlbackup" type="button">下載備份 JSON</button>
+  </div>
+  <p id="syncstatus" class="small" role="status"></p>
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -302,17 +330,29 @@ const extras = b => ({
   photos: photos(b?.photos)
 });
 
+/* 同步用的時間戳：upd = 這張卡最後被改的時間，mv = 最後一次被放到哪一天。
+   兩台裝置合併時就靠這兩個判斷誰的版本較新，不會整份覆蓋。 */
+const ms = v => Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0;
+const anyList = ['lib', ...DAYS];
+const movRec = v => v && typeof v==='object' && anyList.includes(v.l) ? {l:v.l, ts:ms(v.ts)} : null;
+
 function normal(raw){
   const s = {
     blocks: Object.create(null),
     lib: [],
     days: Object.fromEntries(DAYS.map(d=>[d,[]])),
     includeHome: raw?.includeHome!==false,
-    home: {id:'home',name:HOME,address:ADDRESS,category:'lodging',...extras(raw?.home),...coord(raw?.home)}
+    meta: {stamp: ms(raw?.meta?.stamp), del: Object.create(null)},
+    home: {id:'home',name:HOME,address:ADDRESS,category:'lodging',...extras(raw?.home),...coord(raw?.home),
+           upd: ms(raw?.home?.upd), mv: movRec(raw?.home?.mv)}
   };
+  for(const [id,ts] of Object.entries(raw?.meta?.del || {})){
+    if(typeof id==='string' && ms(ts)) s.meta.del[id] = ms(ts);
+  }
   const positions = new Map(), seen = new Set(['n1','home']);
   for(const [id,i,who,name,info] of FLIGHTS){
-    s.blocks[id] = {id,who,name,info,category:'flight',fixed:true,...extras(raw?.blocks?.[id])};
+    s.blocks[id] = {id,who,name,info,category:'flight',fixed:true,...extras(raw?.blocks?.[id]),
+                    upd: ms(raw?.blocks?.[id]?.upd), mv: movRec(raw?.blocks?.[id]?.mv) || {l:DAYS[i], ts:0}};
     if(text(raw?.blocks?.[id]?.note).includes('票價截圖為 12/18')) s.blocks[id].note='';
     positions.set(id,DAYS[i]);
   }
@@ -337,29 +377,38 @@ function normal(raw){
           ? Math.max(0, Number(b.mins)) : null,
         category: editable.includes(b.category) ? b.category : infer(text(b.category)+' '+b.name),
         url:safe(b.url),
-        ...extras(b), ...coord(b)
+        ...extras(b), ...coord(b),
+        upd: ms(b.upd), mv: movRec(b.mv)
       };
       dest.push(id); seen.add(id);
     }
   }
   for(const [id,d] of positions) if(!seen.has(id)) s.days[d].unshift(id);
+  // 舊資料沒有 mv：以它現在所在的清單補上，時間用最後編輯時間（沒有就是 0）。
+  for(const k of anyList){
+    for(const id of (k==='lib' ? s.lib : s.days[k])){
+      const b = s.blocks[id];
+      if(b && !b.mv) b.mv = {l:k, ts:b.upd};
+    }
+  }
   return s;
 }
 
 function read(){
+  const stored = (()=>{ try{ return normal(JSON.parse(localStorage.getItem(KEY)||'null')) }catch{ return normal(null) } })();
+  // 舊的分享連結（#d=…）：合併進本機資料，不要整份蓋掉。
   try{
     if(location.hash.startsWith('#d=')){
       const t = new TextDecoder().decode(
         Uint8Array.from(atob(decodeURIComponent(location.hash.slice(3))), c=>c.charCodeAt(0))
       );
-      return normal(JSON.parse(t));
+      return mergeStates(stored, normal(JSON.parse(t))).state;
     }
   }catch{}
-  try{ return normal(JSON.parse(localStorage.getItem(KEY)||'null')) }catch{ return normal(null) }
+  return stored;
 }
 
-let S = read(), active = DAYS[0], mode = 'board', drag = null;
-let map, layer, extent = [], selected = null, draft = [], uploading = false;
+let S = read(), active = DAYS[0], mode = 'board', drag = null;let map, layer, extent = [], selected = null, draft = [], uploading = false;
 
 const list = d => d==='lib' ? S.lib : S.days[d];
 const stops = d => list(d).map(id=>S.blocks[id]).filter(b=>!b.fixed);
@@ -372,6 +421,7 @@ function say(t){ const n=$('lookup'); n.className='small'+(t&&t.err?' error':'')
 const LIMIT = 4200000;   // 瀏覽器 localStorage 約 5M 字元，留一點餘量
 function save(){
   let json;
+  if(S.meta) S.meta.stamp = Date.now();       // 給合併判斷「哪一邊改得比較近」
   try{ json = JSON.stringify(S) }catch{ message('資料無法序列化，請匯出備份後重設。'); return false }
   if(json.length > LIMIT){
     message('行程資料已接近瀏覽器上限（通常是相片太多）。請先匯出 JSON 備份，再刪掉幾張相片。');
@@ -395,12 +445,14 @@ function move(id,d,i){
   }
   const a = list(d);
   a.splice(i ?? a.length, 0, id);
+  S.blocks[id].mv = {l:d, ts:Date.now()};
   if(d!=='lib') active = d;
   save();
 }
 function add(b,d='lib',i){
   const id = globalThis.crypto?.randomUUID?.() || ('b'+Date.now()+Math.random().toString(36).slice(2));
-  S.blocks[id] = {...extras(b), ...b, id};
+  const now = Date.now();
+  S.blocks[id] = {...extras(b), ...b, id, upd: now, mv: {l:d, ts: now}};
   const a = list(d);
   a.splice(i ?? a.length, 0, id);
   save();
@@ -447,7 +499,7 @@ function card(b,d){
       if(a[j] && !S.blocks[a[j]]?.fixed){ [a[i],a[j]]=[a[j],a[i]]; save() }
     };
     bar.append(sel, btn('↑',()=>step(-1)), btn('↓',()=>step(1)), btn('刪除',()=>{
-      if(confirm('刪除 '+title(b)+'？')){ list(d).splice(list(d).indexOf(b.id),1); delete S.blocks[b.id]; save() }
+      if(confirm('刪除 '+title(b)+'？')){ list(d).splice(list(d).indexOf(b.id),1); S.meta.del[b.id]=Date.now(); delete S.blocks[b.id]; save() }
     }));
     m.append(el('summary','','移動或排序'), bar);
     box.append(m);
@@ -650,7 +702,7 @@ function commit(id, patch){
   const b = S.blocks[id];
   if(!b) return false;
   const snap = {...b};
-  Object.assign(b, patch);
+  Object.assign(b, patch, {upd: Date.now()});
   if(save()) return true;
   for(const k of Object.keys(b)) if(!(k in snap)) delete b[k];
   Object.assign(b, snap);
@@ -1270,28 +1322,200 @@ form.onsubmit = e => {
   field(form,'q').focus();
 };
 
-/* ── 匯出／匯入 ───────────────────────────────────────── */
-$('export').onclick = () => {
+/* ── 同步：合併兩份行程 ──────────────────────────────────
+   同一個 id 的 Block 取 upd（最後編輯）較新的那一份；
+   位置取 mv（最後移動）較新的；照片取聯集。
+   刪除用墓碑記錄，不會因為對方那份還留著就復活。
+   清單順序以「最近改過的那份」為底，對方獨有的接在後面，
+   所以任何一邊新增的東西都不會消失。 */
+function mergeStates(cur, inc){
+  const out = normal(JSON.parse(JSON.stringify(cur)));
+  const stats = {added:0, updated:0, moved:0, removed:0};
+  const stampCur = ms(cur.meta?.stamp), stampInc = ms(inc.meta?.stamp);
+
+  for(const [id,ts] of Object.entries(inc.meta?.del || {}))
+    out.meta.del[id] = Math.max(out.meta.del[id] || 0, ms(ts));
+
+  for(const [id,b] of Object.entries(inc.blocks)){
+    const mine = out.blocks[id];
+    if(!mine){ out.blocks[id] = b; stats.added++; continue }
+    if(ms(b.upd) > ms(mine.upd)){
+      const photos = [...new Set([...(b.photos||[]), ...(mine.photos||[])])].slice(0,5);
+      out.blocks[id] = {...mine, ...b, photos};
+      stats.updated++;
+    }
+  }
+
+  for(const [id,ts] of Object.entries(out.meta.del)){
+    const b = out.blocks[id];
+    if(!b || b.fixed) continue;
+    if(ts >= ms(b.upd)){ delete out.blocks[id]; stats.removed++ }
+  }
+
+  const pos = {};
+  for(const [id,b] of Object.entries(out.blocks)) pos[id] = b.mv || {l:'lib', ts:0};
+  for(const [id,b] of Object.entries(inc.blocks)){
+    if(!out.blocks[id] || !b.mv) continue;
+    if(ms(b.mv.ts) > ms(pos[id].ts)){
+      if(pos[id].l !== b.mv.l) stats.moved++;
+      pos[id] = b.mv;
+    }
+  }
+
+  const base  = stampInc > stampCur ? inc : cur;
+  const other = stampInc > stampCur ? cur : inc;
+  for(const k of anyList){
+    const seen = new Set(), arr = [];
+    const a = k==='lib' ? base.lib  : base.days[k];
+    const b = k==='lib' ? other.lib : other.days[k];
+    for(const id of [...(Array.isArray(a)?a:[]), ...(Array.isArray(b)?b:[])]){
+      if(seen.has(id) || !out.blocks[id]) continue;
+      if(!pos[id] || pos[id].l !== k) continue;
+      seen.add(id); arr.push(id);
+    }
+    for(const id of Object.keys(out.blocks)){          // 保險：兩邊清單都沒有的補到最後
+      if(seen.has(id) || out.blocks[id].fixed) continue;
+      if(!pos[id] || pos[id].l !== k) continue;
+      seen.add(id); arr.push(id);
+    }
+    if(k==='lib') out.lib = arr; else out.days[k] = arr;
+  }
+
+  if(ms(inc.home?.upd) > ms(out.home.upd)) out.home = {...out.home, ...inc.home};
+  if(stampInc > stampCur) out.includeHome = inc.includeHome;
+  out.meta.stamp = Math.max(stampCur, stampInc);
+  return {state: out, stats};
+}
+
+/* 分享碼：整份行程（含相片）壓縮後轉 base64url，可以直接貼到通訊軟體。 */
+function b64u(bytes){
+  let s = '';
+  for(let i=0; i<bytes.length; i+=0x8000) s += String.fromCharCode(...bytes.subarray(i, i+0x8000));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unb64u(str){
+  const s = str.replace(/-/g,'+').replace(/_/g,'/');
+  const bin = atob(s + '='.repeat((4 - s.length % 4) % 4));
+  const out = new Uint8Array(bin.length);
+  for(let i=0; i<bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function packState(s){
+  const json = JSON.stringify(s);
+  if(typeof CompressionStream === 'function'){
+    try{
+      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      return 'S2.' + b64u(new Uint8Array(buf));
+    }catch{ /* 退回不壓縮 */ }
+  }
+  return 'S1.' + b64u(new TextEncoder().encode(json));
+}
+async function unpackState(code){
+  const t = String(code||'').replace(/\s+/g,'');
+  const m = t.match(/^S([12])\.([A-Za-z0-9\-_]+)$/);
+  if(!m) throw Error('這不是分享碼。整段複製，開頭應該是 S2.（或 S1.）。');
+  let json;
+  const bytes = unb64u(m[2]);
+  if(m[1]==='2'){
+    if(typeof DecompressionStream !== 'function') throw Error('這個瀏覽器不支援解壓，請改用「從檔案合併」。');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    json = await new Response(stream).text();
+  }else{
+    json = new TextDecoder().decode(bytes);
+  }
+  const o = JSON.parse(json);
+  if(!o || !o.blocks || !o.days || !Array.isArray(o.lib)) throw Error('分享碼內容不完整。');
+  return o;
+}
+
+function syncSay(msg, err){
+  const n = $('syncstatus');
+  n.className = 'small' + (err ? ' error' : '');
+  n.textContent = msg;
+}
+
+function applyMerge(raw, label){
+  let res;
+  try{ res = mergeStates(S, normal(raw)) }
+  catch(e){ syncSay('合併失敗：'+(e.message||'資料格式不對')+'.', true); return false }
+  const {stats} = res;
+  const parts = [];
+  if(stats.added)   parts.push('新增 '+stats.added+' 個');
+  if(stats.updated) parts.push('更新 '+stats.updated+' 個');
+  if(stats.moved)   parts.push('移動 '+stats.moved+' 個');
+  if(stats.removed) parts.push('移除 '+stats.removed+' 個');
+  const old = S;
+  S = res.state;
+  if(!save()){ S = old; render(); syncSay('合併結果存不進瀏覽器（可能相片太多、空間不足），已還原。', true); return false }
+  syncSay(label+'：'+(parts.length ? parts.join('、') : '兩邊本來就一樣，沒有改動')+'。');
+  return true;
+}
+
+$('sync').onclick = () => { $('syncdlg').showModal(); $('codein').focus() };
+$('synclose').onclick = () => $('syncdlg').close();
+$('mkcode').onclick = async () => {
+  $('codemeta').textContent = '產生中…';
+  try{
+    const src = $('nophoto').checked
+      ? (() => { const c = JSON.parse(JSON.stringify(S)); for(const b of Object.values(c.blocks)) b.photos = []; return c })()
+      : S;
+    const code = await packState(src);
+    $('codeout').value = code;
+    $('copycode').disabled = $('savecode').disabled = false;
+    const kb = Math.round(code.length/1024);
+    $('codemeta').textContent = ($('nophoto').checked ? '不含相片。' : '')
+      + code.length.toLocaleString() + ' 字元（' + kb + ' KB）'
+      + (kb > 300 ? '。太大了，通訊軟體可能貼不上，建議按「存成檔案」傳給對方。' : '。');
+  }catch(e){ $('codemeta').textContent = '產生失敗：'+(e.message||'') }
+};
+$('copycode').onclick = async () => {
+  const t = $('codeout');
+  if(!t.value) return;
+  try{
+    await navigator.clipboard.writeText(t.value);
+    $('codemeta').textContent = '已複製，貼到 KakaoTalk／訊息給對方。';
+  }catch{
+    t.select(); t.setSelectionRange(0, t.value.length);
+    document.execCommand('copy') ? ($('codemeta').textContent = '已複製。')
+                                 : ($('codemeta').textContent = '複製失敗，請長按全選後手動複製。');
+  }
+};
+$('savecode').onclick = () => {
+  if(!$('codeout').value) return;
+  const a = el('a');
+  a.download = 'seoul-sync.txt';
+  a.href = URL.createObjectURL(new Blob([$('codeout').value],{type:'text/plain'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+};
+$('domerge').onclick = async () => {
+  const code = $('codein').value.trim();
+  if(!code){ syncSay('先貼上對方的分享碼。', true); return }
+  syncSay('合併中…');
+  try{
+    const raw = await unpackState(code);
+    if(applyMerge(raw,'已合併')) $('codein').value = '';
+  }catch(e){ syncSay(e.message || '看不懂這段分享碼。', true) }
+};
+$('pickfile').onclick = () => $('file').click();
+$('dlbackup').onclick = () => {
   const a = el('a');
   a.download = 'seoul-trip.json';
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1200);
 };
-$('import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const f = e.target.files[0];
   if(!f) return;
   try{
-    if(f.size>8000000) throw Error();
-    const o = JSON.parse(await f.text());
-    if(!o || !o.blocks || !o.days || !Array.isArray(o.lib)) throw Error();
-    if(confirm('以這份 JSON 取代目前行程？')){
-      const old = S;
-      S = normal(o);
-      if(!save()){ S = old; render() }
-    }
-  }catch{ alert('無法讀取行程 JSON，或檔案過大。') }
+    if(f.size > 24000000) throw Error('檔案太大（超過 24 MB）。');
+    const raw = await f.text();
+    let o;
+    try{ o = JSON.parse(raw) }catch{ o = await unpackState(raw) }
+    applyMerge(o, '已從檔案合併');
+  }catch(err){ syncSay('無法讀取：' + (err.message || '檔案格式不對。'), true) }
   finally{ e.target.value = '' }
 };
 
