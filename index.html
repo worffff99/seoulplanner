@@ -189,28 +189,45 @@ dialog::backdrop{background:#302a2577}
     <div><div class="k">Sync</div><h2>手機 ↔ 電腦</h2></div>
     <button id="synclose" type="button">關閉</button>
   </div>
-  <p class="small">這個網站把行程存在各自的瀏覽器裡，所以兩台裝置本來看不到對方的改動。用下面兩步交換一次就會合併：<b>只補上對方缺少的，不會蓋掉你已有的</b>。</p>
+  <p class="small">這個網站把行程存在各自的瀏覽器裡。「自動同步」讓兩台在同一個房間，改動會自己交換；不想開的話，下面也有手動的分享碼。兩者都只會<b>補上對方缺的</b>，不會蓋掉你已有的。</p>
 
-  <h3 class="small" style="margin:14px 0 0">① 把這台的改動給對方</h3>
+  <h3 class="small" style="margin:14px 0 0">① 自動同步</h3>
+  <p class="small">一台按「建立」拿到代碼，另一台貼上代碼按「開啟」。之後每次改動約 15 秒內互相同步。資料經 ntfy.sh 這個免費中繼傳送，代碼只有你們知道，但<b>不是加密通道</b>。</p>
   <div class="bar" style="margin:5px 0">
-    <button id="mkcode" class="solid">產生分享碼</button>
-    <button id="copycode" type="button" disabled>複製</button>
-    <button id="savecode" type="button" disabled>存成檔案</button>
-    <label class="small" style="display:inline-flex;align-items:center;gap:4px;margin:0">
-      <input id="nophoto" type="checkbox" style="width:auto;margin:0"> 不帶相片
-    </label>
+    <input id="room" placeholder="房間代碼" maxlength="24" style="width:auto;flex:1;min-width:130px">
+    <button id="copyroom" type="button">複製</button>
+    <button id="mkroom" type="button">建立</button>
+    <button id="joinroom" type="button" class="solid">開啟</button>
+    <button id="stoproom" type="button" hidden>停用</button>
   </div>
-  <textarea id="codeout" rows="3" readonly placeholder="按「產生分享碼」"></textarea>
-  <p id="codemeta" class="small"></p>
+  <label class="small" style="display:flex;align-items:center;gap:4px;margin:0 0 6px">
+    <input id="autophoto" type="checkbox" style="width:auto;margin:0"> 連相片一起同步（較慢、較大）
+  </label>
+  <p id="autostat" class="small" role="status">尚未開啟。</p>
 
-  <h3 class="small" style="margin:14px 0 0">② 把對方的拿到這台</h3>
-  <textarea id="codein" rows="3" placeholder="貼上對方給你的分享碼（S2. 開頭那一長串）"></textarea>
-  <div class="bar" style="margin:5px 0">
-    <button id="domerge" class="solid">合併</button>
-    <button id="pickfile" type="button">從檔案合併</button>
-    <button id="dlbackup" type="button">下載備份 JSON</button>
-  </div>
-  <p id="syncstatus" class="small" role="status"></p>
+  <details style="margin-top:12px">
+    <summary class="small"><b>不想開自動同步？用分享碼手動交換</b></summary>
+    <h4 class="small" style="margin:12px 0 0">把這台的改動給對方</h4>
+    <div class="bar" style="margin:5px 0">
+      <button id="mkcode">產生分享碼</button>
+      <button id="copycode" type="button" disabled>複製</button>
+      <button id="savecode" type="button" disabled>存成檔案</button>
+      <label class="small" style="display:inline-flex;align-items:center;gap:4px;margin:0">
+        <input id="nophoto" type="checkbox" style="width:auto;margin:0"> 不帶相片
+      </label>
+    </div>
+    <textarea id="codeout" rows="3" readonly placeholder="按「產生分享碼」"></textarea>
+    <p id="codemeta" class="small"></p>
+
+    <h4 class="small" style="margin:12px 0 0">把對方的拿到這台</h4>
+    <textarea id="codein" rows="3" placeholder="貼上對方給你的分享碼（S2. 開頭那一長串）"></textarea>
+    <div class="bar" style="margin:5px 0">
+      <button id="domerge" class="solid">合併</button>
+      <button id="pickfile" type="button">從檔案合併</button>
+      <button id="dlbackup" type="button">下載備份 JSON</button>
+    </div>
+    <p id="syncstatus" class="small" role="status"></p>
+  </details>
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -419,6 +436,7 @@ function message(t){ $('notice').hidden = !t; $('notice').textContent = t }
 function say(t){ const n=$('lookup'); n.className='small'+(t&&t.err?' error':''); n.textContent = t? (t.err||t.msg) : '' }
 
 const LIMIT = 4200000;   // 瀏覽器 localStorage 約 5M 字元，留一點餘量
+let quiet = 0;           // >0 時 save() 不觸發自動上傳（例如合併進來的資料）
 function save(){
   let json;
   if(S.meta) S.meta.stamp = Date.now();       // 給合併判斷「哪一邊改得比較近」
@@ -430,7 +448,9 @@ function save(){
   try{
     localStorage.setItem(KEY,json);
     if(location.hash.startsWith('#d=')) history.replaceState(null,'',location.href.split('#')[0]);
-    message(''); render(); return true;
+    message(''); render();
+    if(!quiet) asSchedule();                  // 本機改動 → 排隊上傳給對方
+    return true;
   }catch{
     message('此瀏覽器未能儲存資料，可能已用盡空間。請匯出 JSON 備份，或減少圖片。');
     render(); return false;
@@ -1339,10 +1359,14 @@ function mergeStates(cur, inc){
   for(const [id,b] of Object.entries(inc.blocks)){
     const mine = out.blocks[id];
     if(!mine){ out.blocks[id] = b; stats.added++; continue }
+    // 較新的一份整張取（相片也照它的，這樣「刪掉相片」才刪得掉）；
+    // 兩邊一模一樣新（例如只是把「連相片」打開後重傳）就把相片併起來。
     if(ms(b.upd) > ms(mine.upd)){
-      const photos = [...new Set([...(b.photos||[]), ...(mine.photos||[])])].slice(0,5);
-      out.blocks[id] = {...mine, ...b, photos};
+      out.blocks[id] = {...mine, ...b};
       stats.updated++;
+    }else if(ms(b.upd) === ms(mine.upd)){
+      const photos = [...new Set([...(mine.photos||[]), ...(b.photos||[])])].slice(0,5);
+      if(photos.length > (mine.photos||[]).length){ out.blocks[id] = {...mine, photos}; stats.updated++ }
     }
   }
 
@@ -1435,25 +1459,200 @@ function syncSay(msg, err){
   n.textContent = msg;
 }
 
-function applyMerge(raw, label){
+function applyMerge(raw, label, opts = {}){
   let res;
   try{ res = mergeStates(S, normal(raw)) }
-  catch(e){ syncSay('合併失敗：'+(e.message||'資料格式不對')+'.', true); return false }
+  catch(e){ if(!opts.quiet) syncSay('合併失敗：'+(e.message||'資料格式不對')+'.', true); return null }
   const {stats} = res;
+  const old = S;
+  S = res.state;
+  quiet++;                                     // 合併不該反過來觸發自動上傳
+  const ok = save();
+  quiet--;
+  if(!ok){ S = old; render(); if(!opts.quiet) syncSay('合併結果存不進瀏覽器（可能相片太多、空間不足），已還原。', true); return null }
   const parts = [];
   if(stats.added)   parts.push('新增 '+stats.added+' 個');
   if(stats.updated) parts.push('更新 '+stats.updated+' 個');
   if(stats.moved)   parts.push('移動 '+stats.moved+' 個');
   if(stats.removed) parts.push('移除 '+stats.removed+' 個');
-  const old = S;
-  S = res.state;
-  if(!save()){ S = old; render(); syncSay('合併結果存不進瀏覽器（可能相片太多、空間不足），已還原。', true); return false }
-  syncSay(label+'：'+(parts.length ? parts.join('、') : '兩邊本來就一樣，沒有改動')+'。');
-  return true;
+  const text = label+'：'+(parts.length ? parts.join('、') : '兩邊本來就一樣，沒有改動')+'。';
+  if(!opts.quiet) syncSay(text);
+  return {stats, text, changed: parts.length > 0};
 }
 
-$('sync').onclick = () => { $('syncdlg').showModal(); $('codein').focus() };
+/* ── 自動同步 ────────────────────────────────────────────
+   房間＝ntfy.sh 上的一個 topic。兩台填同一個房間代碼，每次
+   改動就把「整份壓縮過的行程」丟上去；另一台每 15 秒問一次
+   有沒有新的，取最新一份再合併。傳的是完整狀態而不是差異，
+   所以中間漏掉幾次也不會壞，重複收到也無害（合併是幂等的）。
+   訊息超過 4 KB 時 ntfy 會自動轉成附件，回傳的是一條連結，
+   所以相片（大）也能走同一條路。                              */
+const NTFY = 'https://ntfy.sh';
+const ASKEY = 'seoul2:sync';
+const ADKEY = 'seoul2:dev';
+
+function rnd(n){
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = new Uint8Array(n);
+  if(globalThis.crypto?.getRandomValues) crypto.getRandomValues(b);
+  else for(let i=0;i<n;i++) b[i] = Math.floor(Math.random()*256);
+  let s = ''; for(const x of b) s += A[x % A.length];
+  return s;
+}
+
+let AS = (()=>{ try{ const o = JSON.parse(localStorage.getItem(ASKEY)); return o && typeof o==='object' ? o : {} }catch{ return {} } })();
+const asSave = () => { try{ localStorage.setItem(ASKEY, JSON.stringify(AS)) }catch{} };
+const DEVICE = (()=>{
+  try{
+    let d = localStorage.getItem(ADKEY);
+    if(!d){ d = rnd(6); localStorage.setItem(ADKEY, d) }
+    return d;
+  }catch{ return rnd(6) }
+})();
+const roomOf   = () => String(AS.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const roomShow = () => roomOf().replace(/(.{4})(?=.)/g,'$1-');
+const topicOf  = () => 'seoul-trip-' + roomOf().toLowerCase();
+const hhmm = () => new Date().toTimeString().slice(0,5);
+
+function asStatus(msg, err){
+  const n = $('autostat');
+  if(!n) return;
+  n.className = 'small' + (err ? ' error' : '');
+  n.textContent = msg;
+}
+function asIdle(){
+  return '已開啟 · 房間 ' + roomShow()
+    + (AS.last ? ' · 最後 ' + AS.last : ' · 等待對方改動');
+}
+const withoutPhotos = src => {
+  const c = JSON.parse(JSON.stringify(src));
+  for(const b of Object.values(c.blocks || {})) b.photos = [];
+  if(c.home) c.home.photos = [];
+  return c;
+};
+
+let pubTimer = 0, publishing = false, polling = false;
+function asSchedule(){
+  try{ if(!AS.on || !roomOf()) return }catch{ return }   // 自動同步的狀態還沒初始化
+  clearTimeout(pubTimer);
+  pubTimer = setTimeout(asPublish, 2500);
+}
+async function asPublish(){
+  if(!AS.on || !roomOf() || publishing) return;
+  publishing = true;
+  try{
+    const body = 'v1|' + DEVICE + '|' + await packState(AS.photos ? S : withoutPhotos(S));
+    const r = await fetch(NTFY + '/' + topicOf(), {
+      method: 'POST', body, headers: {'Content-Type':'text/plain'}
+    });
+    if(!r.ok) throw Error('HTTP ' + r.status);
+    AS.pub = Date.now(); asSave();
+    asStatus(asIdle());
+  }catch(e){
+    asStatus('上傳失敗（' + (e.message||'網絡問題') + '），下次改動會再試。', true);
+  }finally{ publishing = false }
+}
+async function asPoll(){
+  if(!AS.on || !roomOf() || polling) return;
+  polling = true;
+  try{
+    const r = await fetch(NTFY + '/' + topicOf() + '/json?poll=1&since=' + (AS.since || 'all'));
+    if(!r.ok) throw Error('HTTP ' + r.status);
+    const lines = (await r.text()).split('\n').filter(Boolean);
+    let last = AS.since || '', fresh = 0;
+    for(const line of lines){
+      let m; try{ m = JSON.parse(line) }catch{ continue }
+      if(m.event !== 'message') continue;
+      if(m.id) last = m.id;
+      let body = typeof m.message === 'string' ? m.message : '';
+      if(!body.startsWith('v1|') && m.attachment?.url){
+        try{ const a = await fetch(m.attachment.url); if(a.ok) body = await a.text() }catch{}
+      }
+      if(!body.startsWith('v1|')) continue;
+      const [, from, code] = body.split('|');
+      if(from === DEVICE) continue;
+      let res = null;
+      try{ res = applyMerge(await unpackState(code), '自動同步', {quiet:true}) }catch{}
+      if(res && res.changed) fresh++;
+    }
+    if(last) AS.since = last;
+    AS.last = hhmm(); asSave();
+    if(fresh) asStatus('已同步 ' + fresh + ' 次改動 · ' + asIdle());
+    else asStatus(asIdle());
+  }catch(e){
+    asStatus('連不上同步房間（' + (e.message||'網絡問題') + '），稍後再試。', true);
+  }finally{ polling = false }
+}
+
+let pollTimer = 0, beatTimer = 0;
+function asStart(publishNow = true){
+  if(!AS.on || !roomOf()) return;
+  asSave();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if(!document.hidden) asPoll() }, 15000);
+  // ntfy 只保留 12 小時。定期把我們這份狀態再丟一次，房間裡才不會空掉，
+  // 新加入的裝置任何時候都拿得到東西。
+  clearInterval(beatTimer);
+  beatTimer = setInterval(() => { if(!document.hidden) asPublish() }, 600000);
+  AS.last = hhmm(); asSave();
+  asStatus(asIdle());
+  $('room').value = roomShow();
+  $('stoproom').hidden = false;
+  $('joinroom').hidden = true;
+  $('mkroom').hidden = true;
+  $('autophoto').checked = !!AS.photos;
+  asPoll();
+  // 剛建立／加入時，ntfy 的訊息索引常有幾百毫秒延遲，補兩次才不會看起來空的
+  setTimeout(() => asPoll(), 1500);
+  setTimeout(() => asPoll(), 4500);
+  if(publishNow) asSchedule();
+}
+function asStop(){
+  AS.on = false; asSave();
+  clearInterval(pollTimer); pollTimer = 0; clearInterval(beatTimer); beatTimer = 0; clearTimeout(pubTimer);
+  $('stoproom').hidden = true;
+  $('joinroom').hidden = false;
+  $('mkroom').hidden = false;
+  asStatus('已停用。行程仍存在這台裝置，按「開啟」可再連上。');
+}
+
+$('mkroom').onclick = () => {
+  AS = {room: rnd(12), on: true, since: '', photos: !!$('autophoto').checked};
+  $('room').value = roomShow();
+  asStart();
+  asStatus('已開啟 · 房間 ' + roomShow() + '。把這組代碼複製給另一台，貼上後按「開啟」。');
+};
+$('copyroom').onclick = async () => {
+  const code = roomOf() ? roomShow() : '';
+  if(!code){ asStatus('還沒有房間代碼。先按「建立」。', true); return }
+  try{ await navigator.clipboard.writeText(code); asStatus('已複製 ' + code + '，傳給另一台貼上。') }
+  catch{
+    $('room').select();
+    document.execCommand('copy')
+      ? asStatus('已複製 ' + code + '。')
+      : asStatus('複製失敗，請長按輸入框手動複製：' + code, true);
+  }
+};
+$('joinroom').onclick = () => {
+  const r = String($('room').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(r.length < 8){ asStatus('代碼太短。整組貼上（像 ABCD-EFGH-JKLM），或先按「建立」。', true); return }
+  AS = {room: r, on: true, since: '', photos: !!$('autophoto').checked};
+  asStart();
+};
+$('stoproom').onclick = asStop;
+$('autophoto').onchange = e => { AS.photos = e.target.checked; asSave(); if(AS.on) asPublish() };
+
+$('sync').onclick = () => {
+  $('syncdlg').showModal();
+  if(AS.on) asStatus(asIdle());
+  else $('room').focus();
+};
 $('synclose').onclick = () => $('syncdlg').close();
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden || !AS.on) return;
+  asPoll();
+  if(Date.now() - (AS.pub || 0) > 300000) asPublish();   // 回到頁面時補一次，順便刷新房間
+});
 $('mkcode').onclick = async () => {
   $('codemeta').textContent = '產生中…';
   try{
@@ -1533,6 +1732,7 @@ $('mapbtn').onclick = () => setMode('map');
 $('include').onchange = e => { S.includeHome = e.target.checked; save() };
 
 render();
+if(AS.on && roomOf()) asStart(true);        // 上次開著就自動接回去，並把這份狀態重新放上房間
 </script>
 </body>
 </html>
